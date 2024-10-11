@@ -1,0 +1,15 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ],
+  "compilerOptions": {
+    "moduleResolution": "Node",
+    /* 路径别名配置开始 */
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+    },
+  }
+}
