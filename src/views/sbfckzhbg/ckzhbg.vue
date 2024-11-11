@@ -228,7 +228,7 @@
           <icon name="rollback"/>
           返回
         </t-button>
-        <t-button theme="primary" @click="addYhZhXxData" shape="square" style="width: 8rem">
+        <t-button theme="primary" @click="addYhZhXxData" shape="square" style="width: 8rem;margin-left: 1rem">
           <icon name="save"/>
           暂存
         </t-button>
@@ -426,8 +426,8 @@ export default {
           element.czlxMc = this.getMcByDm(element.czlxDm, res.repData.czlxDmbList);
 
           this.ckZhBgVo.yhZhXxList.push(element);
-          this.mainPageShow = true;
         }
+        this.mainPageShow = true;
       } else {
         this.showAddPage = false;
         this.mainPageShow = false;
@@ -919,11 +919,11 @@ export default {
   height: 128px;
 }
 
-.t-result__description{
+.t-result__description {
   max-width: 300px;
 }
 
-.t-button + .t-button{
+.t-button + .t-button {
   margin-left: 0;
 }
 </style>
