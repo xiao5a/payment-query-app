@@ -1,0 +1,186 @@
+<script setup lang="ts">
+import { onMounted, ref, reactive } from 'vue'
+import { sm4Util  } from '../../../utils/sm4.js';
+import { getReqInfo } from '../../../utils/common.js'
+import { default as SMGNativeJS } from '../../../utils/gt4native.js'
+import { Toast } from 'tdesign-mobile-vue';
+import httpRequest from '../../../utils/http';
+import { useRouter,useRoute } from 'vue-router';
+
+    //养老退费进度
+    const queryYltfjd = () => {
+        loading.value = true;
+        var data = getReqInfo("HB.TF.MDZSWJ.DZSWJ1CZ.GRSBFTFLISHICX",{"page_req": {"current_page": 1,"page_size": 99}}); 
+        const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
+        const dataval = {
+          json:decryptedData,
+          a:"138589469db65ee29e1acb7a8c43087f"
+        } 
+        httpRequest.post('',dataval).then((res)=>{
+          loading.value = false;
+          var resData = JSON.parse(sm4Util.decryptData_ECB(res));
+          console.log(resData)
+          if(resData.head.rtn_msg.code == "000"){
+            cxList.value = resData.body.page_info.items;
+          }else{
+            Toast(resData.head.rtn_msg.message);
+          }
+        })
+    }
+
+    //医保退费进度
+    const queryYbtfjd = () => {
+        loading.value = true;
+        var data = getReqInfo("HB.QT.MDZSWJ.DZSWJ1CZ.GETCXJMTFSQINFO",{"cxjmSbtfxx": {"zsxm": "10212","grsbbm":propData.djxx.cxjmsbbm}}); 
+        const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
+        const dataval = {
+          json:decryptedData,
+          a:"138589469db65ee29e1acb7a8c43087f"
+        } 
+        httpRequest.post('',dataval).then((res)=>{
+          loading.value = false;
+          var resData = JSON.parse(sm4Util.decryptData_ECB(res));
+          console.log(resData)
+          if(resData.head.rtn_msg.code == "000"){
+            cxList.value = resData.body.cxjmSbtfxxList;
+          }else{
+            Toast(resData.head.rtn_msg.message);
+          }
+        })
+    }
+
+    //灵活退费进度
+    const queryLhtfjd = () => {
+         loading.value = true;
+        var data = getReqInfo("HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHTFJDXX",{"page_req": {"current_page":1,"page_size": 99},"type":"1","grsbbm":propData.djxx.dwsbbm}); 
+        console.log(JSON.stringify(data))
+        const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
+        const dataval = {
+          json:decryptedData,
+          a:"138589469db65ee29e1acb7a8c43087f"
+        } 
+        httpRequest.post('',dataval).then((res)=>{
+          loading.value = false;
+          var resData = JSON.parse(sm4Util.decryptData_ECB(res));
+          console.log(resData)
+          if(resData.head.rtn_msg.code == "000"){
+            cxList.value = resData.body.cxjmSbtfxxList;
+          }else{
+            Toast(resData.head.rtn_msg.message);
+          }
+        })
+    }
+
+    const router = useRouter();
+    const cxList : any = ref([]);
+    const loading = ref(false);
+    const route = useRoute();
+    const propData = JSON.parse(route.params.data);
+
+  onMounted(()=>{
+    if(propData.type == "yl"){
+        queryYltfjd();
+    }else if(propData.type == "yb"){
+        queryYbtfjd();
+    }else if(propData.type == "lh"){
+        queryLhtfjd();
+    }
+  })
+</script>
+
+<template>
+  <div>
+    <!-- 养老 -->
+    <t-list v-show="propData.type == 'yl'">
+      <div class="newDiv">
+		<div class="newcenter" v-for="(item,idx) in cxList" :key="idx">
+          <p class="newli"><span>缴费金额:</span><span>{{item.jfje}}</span></p>
+          <p class="newli"><span>税款所属期:</span><span>{{item.ssrqq}}至{{item.ssrqz}}</span></p>
+		  <p class="newli"><span>审核状态:</span><span>{{item.swshjg}}</span></p>
+          <p class="newli"><span>审核结果:</span><span>{{item.shjgmc}}</span></p>
+          <p class="newli"><span>审核意见:</span><span>{{item.shyj}}</span></p>
+	  	</div>
+	  </div>
+    </t-list>
+    <!-- 医疗 -->
+    <t-list v-show="propData.type == 'yb'">
+      <div class="newDiv">
+		<div class="newcenter" v-for="(item,idx) in cxList" :key="idx">
+          <p class="newli"><span>费款所属期起:</span><span>{{item.fkssqq}}</span></p>
+          <p class="newli"><span>费款所属期止:</span><span>{{item.fkssqz}}</span></p>
+		  <p class="newli"><span>退费申请日期:</span><span>{{item.tfsqrq}}</span></p>
+          <p class="newli"><span>缴费金额:</span><span>{{item.jfje}}</span></p>
+          <p class="newli"><span>长护金额:</span><span>{{item.chje}}</span></p>
+          <p class="newli"><span>银行账号:</span><span>{{item.yhzh}}</span></p>
+          <p class="newli"><span>申请理由:</span><span>{{item.sqly}}</span></p>
+          <p class="newli"><span>税务机关意见:</span><span>{{item.zgswjgslyj}}</span></p>
+          <p class="newli"><span>社保部门核验结果:</span><span>{{item.sbbmhyjg}}</span></p>
+          <p class="newli"><span>社保部门核验时间:</span><span>{{item.sbbmhysj}}</span></p>
+          <p class="newli"><span>退费日期:</span><span>{{item.tfrq}}</span></p>
+          <p class="newli"><span>银行退付结果:</span><span>{{item.yhcljg}}</span></p>
+	  	</div>
+	  </div>
+    </t-list>
+    <!-- 灵活 -->
+    <t-list v-show="propData.type == 'lh'">
+      <div class="newDiv">
+		<div class="newcenter" v-for="(item,idx) in cxList" :key="idx">
+          <p class="newli"><span>费款所属期起:</span><span>{{item.fkssqq}}</span></p>
+          <p class="newli"><span>费款所属期止:</span><span>{{item.fkssqz}}</span></p>
+		  <p class="newli"><span>退费申请日期:</span><span>{{item.tfsqrq}}</span></p>
+          <p class="newli"><span>缴费金额:</span><span>{{item.jfje}}</span></p>
+          <p class="newli" v-show="djxx.zsxmDm == '10203'"><span>长护金额:</span><span>{{item.chje}}</span></p>
+          <p class="newli" v-show="djxx.zsxmDm == '10203'"><span>大病金额:</span><span>{{item.dbje}}</span></p>
+          <p class="newli"><span>银行账号:</span><span>{{item.yhzh}}</span></p>
+          <p class="newli"><span>申请理由:</span><span>{{item.sqly}}</span></p>
+          <p class="newli"><span>税务机关意见:</span><span>{{item.zgswjgslyj}}</span></p>
+          <p class="newli"><span>社保部门核验结果:</span><span>{{item.sbbmhyjg}}</span></p>
+	  	</div>
+	  </div>
+    </t-list>
+    <t-loading text="加载中" :loading="loading" layout="vertical" />
+  </div>
+</template>
+
+<style scoped>
+  .row{
+    margin-top: 20px;
+  }
+  .button-group {
+    box-sizing: border-box;
+    padding: 8px;
+    display: flex;
+    justify-content: space-around;
+    position: relative;
+  }
+  .tbtn{
+    width: 45%;
+  }
+  .newcenter{
+  	padding:10px;
+    margin-bottom: 8px;
+  	border: 1px solid #999;
+  	border-top-right-radius:8px ;
+  	border-top-left-radius:8px ;
+  	border-bottom-right-radius:8px ;
+  	border-bottom-left-radius:8px ;
+  }
+  .newcenter p{
+	display: flex;
+  align-content: center;
+  justify-content: space-between;
+	margin: 0;
+  }
+  .newcenter span {
+  	color: #000;
+  	font-size: 14px;
+  	line-height: 25px;
+  }
+  .newcenter span:first-child {
+  	width: 35%;
+  	margin-right: 2%;
+  }
+  .newli{
+    padding: 6px;
+  }
+</style>

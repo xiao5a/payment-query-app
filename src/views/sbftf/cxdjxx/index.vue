@@ -1,0 +1,176 @@
+<script setup lang="ts">
+import { onMounted, ref, reactive } from 'vue'
+import { sm4Util  } from '../../../utils/sm4.js';
+import { getReqInfo,getToken } from '../../../utils/common.js'
+import { default as SMGNativeJS } from '../../../utils/gt4native.js'
+import { Toast } from 'tdesign-mobile-vue';
+import httpRequest from '../../../utils/http';
+import { useRouter,useRoute } from 'vue-router';
+
+    //医保退费进度
+    const getYbdjxx = () => {
+        loading.value = true;
+        let obj = {
+            // 'zjhm':token.value.idCard,
+			      // 'xm':token.value.fullName,
+			      // 'zjlx':token.value.cardType,
+			      // 'djxh':token.value.djxh,
+            'zjhm':"420104199603242413",
+			      'xm':"刘胜",
+			      'zjlx':"201",
+			      'djxh':"420104199603242413",
+			      'zsxm':"10212"
+        }
+        var data = getReqInfo("TEST.HB.QT.MDZSWJ.DZSWJ1CZ.GETCXJMINFO",obj); 
+        const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
+        const dataval = {
+          json:decryptedData,
+          a:"138589469db65ee29e1acb7a8c43087f"
+        } 
+        httpRequest.post('',dataval).then((res)=>{
+          loading.value = false;
+          var resData = JSON.parse(sm4Util.decryptData_ECB(res));
+          console.log(resData)
+          if(resData.head.rtn_msg.code == "000"){
+            if(resData.body.cbdjxxList.length > 0){
+                cxList.value = resData.body.cbdjxxList;
+            }else{
+                Toast("未查询到登记信息");
+            }
+          }else{
+            Toast(resData.head.rtn_msg.message);
+          }
+        })
+    }
+
+    //灵活退费进度
+    const getLhdjxx = () => {
+         loading.value = true;
+        var data = getReqInfo("TEST.HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHTFCSH",{"type":"1"}); 
+        const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
+        const dataval = {
+          json:decryptedData,
+          a:"138589469db65ee29e1acb7a8c43087f"
+        } 
+        httpRequest.post('',dataval).then((res)=>{
+          loading.value = false;
+          var resData = JSON.parse(sm4Util.decryptData_ECB(res));
+          console.log(resData)
+          if(resData.head.rtn_msg.code == "000"){
+            if(resData.body.qyJgbLhTfCshBeans.length > 0){
+                cxList.value = resData.body.qyJgbLhTfCshBeans;
+            }else{
+                Toast("未查询到登记信息");
+            }
+          }else{
+            Toast(resData.head.rtn_msg.message);
+          }
+        })
+    }
+
+    const sure = (item : any) => {
+        let obj = {
+            djxx:item,
+            type:propData.type
+        }
+        router.push({ name: 'tfxxcx' , params : { data : JSON.stringify(obj) }})
+    }
+
+    const router = useRouter();
+    const cxList : any = ref([]);
+    const loading = ref(false);
+    const route = useRoute();
+    const propData = JSON.parse(route.params.data);
+    const token : any = ref({});
+
+  onMounted(async ()=>{
+    try {
+      token.value = await getToken();
+      // 这里可以使用 dlinfo 的值
+    } catch (error) {
+      console.error('获取 token 出错：', error);
+    }
+    if(propData.type == "yb"){
+        getYbdjxx();
+    }else if(propData.type == "lh"){
+        getLhdjxx();
+    }
+  })
+</script>
+
+<template>
+  <div>
+    <!-- 医疗 -->
+    <t-list v-show="propData.type == 'yb'">
+      <div class="newDiv">
+		<div class="newcenter" v-for="(item,idx) in cxList" :key="idx">
+          <p class="newli"><span>缴费人:</span><span>{{item.xm}}</span></p>
+          <p class="newli"><span>证件号码:</span><span>{{item.zjhm}}</span></p>
+		  <p class="newli"><span>申报机构名称:</span><span>{{item.sbjgMc}}</span></p>
+          <p class="newli"><span>申报机构代码:</span><span>{{item.sbjgDm}}</span></p>
+          <div class="button-group">
+            <t-button class="tbtn" theme="primary" type="submit" size="large" @click="sure(item)">确认</t-button>
+          </div>
+	  	</div>
+	  </div>
+    </t-list>
+    <!-- 灵活 -->
+    <t-list v-show="propData.type == 'lh'">
+      <div class="newDiv">
+		<div class="newcenter" v-for="(item,idx) in cxList" :key="idx">
+          <p class="newli"><span>缴费人:</span><span>{{item.xm}}</span></p>
+          <p class="newli"><span>证件号码:</span><span>{{item.zjhm}}</span></p>
+		  <p class="newli"><span>经办机构:</span><span>{{item.sbjbjgMc}}</span></p>
+          <p class="newli"><span>征收项目名称:</span><span>{{item.zsxmmc}}</span></p>
+          <div class="button-group">
+            <t-button class="tbtn" theme="primary" type="submit" size="large" @click="sure(item)">确认</t-button>
+          </div>
+	  	</div>
+	  </div>
+    </t-list>
+    <t-loading text="加载中" :loading="loading" layout="vertical" />
+  </div>
+</template>
+
+<style scoped>
+  .row{
+    margin-top: 20px;
+  }
+  .button-group {
+    box-sizing: border-box;
+    padding: 8px;
+    display: flex;
+    justify-content: space-around;
+    position: relative;
+  }
+  .tbtn{
+    width: 45%;
+  }
+  .newcenter{
+  	padding:10px;
+    margin-bottom: 8px;
+  	border: 1px solid #999;
+  	border-top-right-radius:8px ;
+  	border-top-left-radius:8px ;
+  	border-bottom-right-radius:8px ;
+  	border-bottom-left-radius:8px ;
+  }
+  .newcenter p{
+	display: flex;
+  align-content: center;
+  justify-content: space-between;
+	margin: 0;
+  }
+  .newcenter span {
+  	color: #000;
+  	font-size: 14px;
+  	line-height: 25px;
+  }
+  .newcenter span:first-child {
+  	width: 35%;
+  	margin-right: 2%;
+  }
+  .newli{
+    padding: 6px;
+  }
+</style>
