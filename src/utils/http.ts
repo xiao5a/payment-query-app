@@ -35,7 +35,6 @@ instance.interceptors.request.use(
           }
         }
         const token = tokenValue;
-        alert(token)
         if(token){
             config.headers['token'] = token || "";
         }
