@@ -11,30 +11,31 @@ instance.interceptors.request.use(
         // 可以在这里添加请求头信息，比如添加 Authorization 等
         // const token: any = JSON.parse(localStorage.getItem('userInfo'))?.token!;// 从本地存储获取token，这里只是示例，可以从其他地方获取
         // 测试
-        let tempUserInfo = localStorage.getItem('userInfo');
-        let tokenValue: any = null;
-        if (tempUserInfo) {
-          const userInfo = JSON.parse(tempUserInfo);
-          if (userInfo && userInfo.token) {
-            tokenValue = userInfo.token;
-          } else {
-            // 处理没有 token 的情况
-            tokenValue = '';
-          }
-        }
-        // 生产
-        // let tempUserInfo = getAccessTokenFromCookie();
+        // let tempUserInfo = localStorage.getItem('userInfo');
         // let tokenValue: any = null;
         // if (tempUserInfo) {
-        //   const userInfo = tempUserInfo;
-        //   if (userInfo) {
-        //     tokenValue = userInfo;
+        //   const userInfo = JSON.parse(tempUserInfo);
+        //   if (userInfo && userInfo.token) {
+        //     tokenValue = userInfo.token;
         //   } else {
         //     // 处理没有 token 的情况
         //     tokenValue = '';
         //   }
         // }
+        // 生产
+        let tempUserInfo = getAccessTokenFromCookie();
+        let tokenValue: any = null;
+        if (tempUserInfo) {
+          const userInfo = tempUserInfo;
+          if (userInfo) {
+            tokenValue = userInfo;
+          } else {
+            // 处理没有 token 的情况
+            tokenValue = '';
+          }
+        }
         const token = tokenValue;
+        alert(token)
         if(token){
             config.headers['token'] = token || "";
         }

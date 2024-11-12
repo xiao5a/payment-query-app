@@ -16,8 +16,8 @@ export default defineConfig({
   server: {
     proxy: {
         '/vit': {
-            // target: 'https://m-etax.hubei.chinatax.gov.cn/webroot/entranceservice/app/jcservice.s',//生产
-            target:'https://m-etax.hubei.chinatax.gov.cn/webroot/entranceservice/app/service.s',//本地 
+            target: 'https://m-etax.hubei.chinatax.gov.cn/webroot/entranceservice/app/jcservice.s',//生产
+            // target:'https://m-etax.hubei.chinatax.gov.cn/webroot/entranceservice/app/service.s',//本地 
             changeOrigin: true,
             rewrite: (path : any) => path.replace(/^\/vit/, ''),
         },
