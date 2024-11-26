@@ -16,10 +16,15 @@ export default defineConfig({
   server: {
     proxy: {
         '/vit': {
-            // target: 'https://m-etax.hubei.chinatax.gov.cn/webroot/entranceservice/app/jcservice.s',//生产
-            target:'https://m-etax.hubei.chinatax.gov.cn/webroot/entranceservice/app/service.s',//本地 
+            target: 'https://m-etax.hubei.chinatax.gov.cn/webroot/entranceservice/app/jcservice.s',//生产
+            // target:'https://m-etax.hubei.chinatax.gov.cn/webroot/entranceservice/app/service.s',//本地 
             changeOrigin: true,
             rewrite: (path : any) => path.replace(/^\/vit/, ''),
+        },
+        '/bys': {
+            target:"https://etax.hubei.chinatax.gov.cn/webroot/itbysQuery.json?encrypt=Y",//本地 
+            changeOrigin: true,
+            rewrite: (path : any) => path.replace(/^\/bys/, ''),
         },
         '/css': {
           // target: 'https://m-etax.hubei.chinatax.gov.cn:7901/zyy-ydd/api',//生产

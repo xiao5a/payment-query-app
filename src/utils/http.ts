@@ -1,4 +1,7 @@
 import axios from 'axios';
+import { sm4Util  } from './sm4.js';
+import { default as SMGNativeJS } from './gt4native.js'
+import { showLoading , closeLoading} from './common.js'
 
 const instance = axios.create({
     baseURL: '/vit', // 设置基础的 API 地址
@@ -8,36 +11,41 @@ const instance = axios.create({
 // 请求拦截器
 instance.interceptors.request.use(
     (config : any) => {
+        showLoading();
         // 可以在这里添加请求头信息，比如添加 Authorization 等
         // const token: any = JSON.parse(localStorage.getItem('userInfo'))?.token!;// 从本地存储获取token，这里只是示例，可以从其他地方获取
         // 测试
-        let tempUserInfo = localStorage.getItem('userInfo');
-        let tokenValue: any = null;
-        if (tempUserInfo) {
-          const userInfo = JSON.parse(tempUserInfo);
-          if (userInfo && userInfo.token) {
-            tokenValue = userInfo.token;
-          } else {
-            // 处理没有 token 的情况
-            tokenValue = '';
-          }
-        }
-        // 生产
-        // let tempUserInfo = getAccessTokenFromCookie();
+        // let tempUserInfo = localStorage.getItem('userInfo');
         // let tokenValue: any = null;
         // if (tempUserInfo) {
-        //   const userInfo = tempUserInfo;
-        //   if (userInfo) {
-        //     tokenValue = userInfo;
+        //   const userInfo = JSON.parse(tempUserInfo);
+        //   if (userInfo && userInfo.token) {
+        //     tokenValue = userInfo.token;
         //   } else {
         //     // 处理没有 token 的情况
         //     tokenValue = '';
         //   }
         // }
+        // 生产
+        let tempUserInfo = getAccessTokenFromCookie();
+        let tokenValue: any = null;
+        if (tempUserInfo) {
+          const userInfo = tempUserInfo;
+          if (userInfo) {
+            tokenValue = userInfo;
+          } else {
+            // 处理没有 token 的情况
+            tokenValue = '';
+          }
+        }
+        // gethj().then((obj)=>{
+        //     alert(JSON.stringify(obj))
+        // })
         const token = tokenValue;
         if(token){
             config.headers['token'] = token || "";
         }
+        config.headers['deviceInfo'] = "prod";//预生产"pre"，生产"prod"
          // 设置特定请求头
          config.headers['X-Requested-With'] = 'XMLHttpRequest';
          config.headers['Content-Type'] = 'application/x-www-form-urlencoded;charset=utf-8';
@@ -51,6 +59,7 @@ instance.interceptors.request.use(
 // 响应拦截器
 instance.interceptors.response.use(
     (response : any) => {
+        closeLoading();
         return response.data;
     },
     (error : any) => {
@@ -74,6 +83,33 @@ instance.interceptors.response.use(
        }
     }
     return null;
+}
+
+//获取环境信息
+const gethj = async () => {
+    let routePath = 'gt4://taxapp/commonBiz/getEnvironment'
+    try {
+        const result = await callNativeRouterAndGetResult(routePath);
+        alert(result)
+        return result;  // 返回从nativeRouter回调中获取到的result值
+    } catch (error) {
+        console.error("调用nativeRouter出现错误:", error);
+        return null;  // 可以根据具体需求返回合适的值，这里示例返回null表示出现错误情况
+    }
+}
+
+async function callNativeRouterAndGetResult(routePath:any) {
+    return new Promise((resolve, reject) => {
+        SMGNativeJS.commonuseTypes.nativeRouter(routePath, {}, (type:any, result:any, error:any) => {
+            if (error) {
+                // 如果出现错误，拒绝Promise并传递错误信息
+                reject(error);
+            } else {
+                // 如果没有错误，将result作为成功的结果进行resolve
+                resolve(result);
+            }
+        });
+    });
 }
 
 const httpRequest = {

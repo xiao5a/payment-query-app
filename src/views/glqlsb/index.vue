@@ -1,7 +1,4 @@
 <template>
-  <div class="lxTitle">
-    <b></b>个人基本信息
-  </div>
   <t-form
     ref="form"
     reset-type="empty"
@@ -9,6 +6,9 @@
     label-align="top"
     scroll-to-first-error="auto"
   >
+  <div class="lxTitle">
+    <b></b>个人基本信息
+  </div>
     <t-form-item label="姓名" name="name">
       <t-input v-model="name" borderless readonly></t-input>
     </t-form-item>
@@ -51,6 +51,9 @@
     <t-form-item label="非税项目" name="fsxm">
       <t-input v-model="fsxm" borderless readonly></t-input>
     </t-form-item>
+    <div class="row">
+      <t-button class="tbtn" size="large" theme="primary" block @click="sb">申报</t-button>
+    </div>
   </t-form>
    <t-dialog
       v-model:visible="qrvisible"
@@ -60,10 +63,21 @@
       :close-on-overlay-click="false"
     >
     </t-dialog>
-    <t-loading text="加载中" :loading="loading" layout="vertical" />
-  <div class="row">
-      <t-button size="large" theme="primary" block @click="sb">申报</t-button>
-    </div>
+     <t-dialog
+      v-model:visible="showjkmsg"
+      :content="jktext"
+      confirm-btn="确定"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="yzcsvisibel"
+      :content="yzcstext"
+      confirm-btn="确定"
+      @confirm="yzcsConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
 </template>
 <script lang="ts" setup>
 import { onMounted, ref, reactive } from 'vue'
@@ -91,7 +105,10 @@ import { useRouter } from 'vue-router';
   const zsdszvisible : any = ref(false);
   const zsdwvisible : any = ref(false);
   const qrvisible : any = ref(false);
-  const loading : any = ref(false);
+  const showjkmsg = ref(false);
+  const jktext = ref("");
+  const yzcsvisibel = ref(false);
+    const yzcstext = ref("");
 
   const zsdszConfirm = (val: string[], context: number[]) => {
       zsdszvisible.value = false;
@@ -121,7 +138,6 @@ import { useRouter } from 'vue-router';
   }
 
   const initfszsdwData = () => {
-    loading.value = true;
     var data = getReqInfo("com.neusoft.login.dwcj",{"query_id" : "glql"}); 
       const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
     const dataval = {
@@ -130,34 +146,47 @@ import { useRouter } from 'vue-router';
     }  
     console.log(JSON.stringify(data))
      httpRequest.post('',dataval).then((res)=>{
-      loading.value = false;
       var resData = JSON.parse(sm4Util.decryptData_ECB(res));
       console.log(resData)
       if(resData.head.rtn_msg.Code == "000"){
         zsdszArr.value = renameLabelToText(resData.body.dwcj);
-      }else{
-        Toast(resData.head.rtn_msg.Message);
+      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+        jktext.value = resData.head.rtn_msg.Message;
+        showjkmsg.value = true;
       }
     })
   }
 
+  const yzcsConfirm = () => {
+    let params = "gt4://taxapp/home/open"
+    SMGNativeJS.commonuseTypes.nativeRouter(params,(type:any, result:any, error:any) => {})
+  }
+
   const sb = () => {
     if(!jfje.value){
-      Toast("请录入金额");
+      jktext.value = "请录入金额";
+      showjkmsg.value = true;
       return
     }else{
       var reg = /(^[1-9]([0-9]+)?(\.[0-9]{1,2})?$)|(^(0){1}$)|(^[0-9]\.[0-9]([0-9])?$)/;
 			if (!reg.test(jfje.value)){
-				Toast("金额录入不规范，请录入正确的金额，小数点后最多2位")
+        jktext.value = "金额录入不规范，请录入正确的金额，小数点后最多2位";
+        showjkmsg.value = true;
 				return ;
 			}
     }
     if(!zsdszValue.value){
-      Toast("请选择执收地");
+      jktext.value = "请选择执收地";
+      showjkmsg.value = true;
       return;
     }
     if(!zsdwValue.value){
-      Toast("请选择执单位");
+      jktext.value = "请选择执单位";
+      showjkmsg.value = true;
       return;
     }
     let obj = {
@@ -168,7 +197,6 @@ import { useRouter } from 'vue-router';
 			"countycode": zsdszValue.value,
 			"swjgdm": zsdwValue.value
     }
-    loading.value = true;
     var data = getReqInfo("com.neusoft.fs.fssb",obj); 
       const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
     const dataval = {
@@ -177,14 +205,18 @@ import { useRouter } from 'vue-router';
     }  
     console.log(JSON.stringify(data))
      httpRequest.post('',dataval).then((res)=>{
-      loading.value = false;
       var resData = JSON.parse(sm4Util.decryptData_ECB(res));
       console.log(resData)
       if(resData.head.rtn_msg.Code == "000"){
         qrvisible.value = true;
         msg.value = resData.body.sbxxs;
-      }else{
-        Toast(resData.head.rtn_msg.Message);
+      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+        jktext.value = resData.head.rtn_msg.Message;
+        showjkmsg.value = true;
       }
     })
   }
@@ -208,8 +240,6 @@ import { useRouter } from 'vue-router';
   }
 
   const onConfirm = (value: PickerValue[], context: any) => {
-  console.log('value', value);
-  console.log('context', context);
   zsdszvisible.value= false;
 };
 
@@ -221,15 +251,25 @@ import { useRouter } from 'vue-router';
   }
 
   onMounted(async ()=>{
-    initfszsdwData();
     try {
       let token = await getToken();
-      name.value = token.fullName;
-        zjhm.value = token.idCard;
+      if(token.ok == "N"){
+        if(token.code == "999"){
+          yzcstext.value = token.msg;
+          yzcsvisibel.value = true;
+        }else{
+          jktext.value = token.msg;
+          showjkmsg.value = true;
+        }
+      }else{
+        name.value = token.nsrmc;
+        zjhm.value = token.nsrsbh;
+      }
       // 这里可以使用 dlinfo 的值
     } catch (error) {
       console.error('获取 token 出错：', error);
     }
+    initfszsdwData();
   })
 
 </script>
@@ -265,5 +305,13 @@ import { useRouter } from 'vue-router';
 }
 .t-form .t-form__item{
   padding: 8px 16px;
+}
+.row{
+  padding: 10px 0;
+  display: flex;
+  justify-content: center;
+}
+.tbtn{
+  width: 90%;
 }
 </style>

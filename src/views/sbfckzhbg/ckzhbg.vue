@@ -1,11 +1,4 @@
 <template>
-  <div v-for="(animationItem, index) in animationList" :key="index" v-show="showSkeleton">
-    <div class="demo-section__desc">{{ animationItem.title }}</div>
-    <div class="demo-section__content">
-      <t-skeleton theme="paragraph" :animation="animationItem.value" :loading="animationItem.loading"></t-skeleton>
-    </div>
-  </div>
-
   <t-form v-show="mainPageShow" label-align="left">
     <h4 class="title" style="text-align: left">社会保险费缴费人存款账户账号报告</h4>
     <t-form-item label="纳税人识别号" labelWidth="7.5rem" content-align="right">
@@ -228,7 +221,7 @@
           <icon name="rollback"/>
           返回
         </t-button>
-        <t-button theme="primary" @click="addYhZhXxData" shape="square" style="width: 8rem">
+        <t-button theme="primary" @click="addYhZhXxData" shape="square" style="width: 8rem;margin-left: 1rem">
           <icon name="save"/>
           暂存
         </t-button>
@@ -286,20 +279,6 @@ export default {
   components: {Icon},
   data() {
     return {
-      animationList: ref([
-        {
-          title: '',
-          value: 'gradient',
-          loading: true,
-        },
-        {
-          value: 'gradient',
-          loading: true,
-        },
-        {
-          value: 'gradient',
-          loading: true,
-        }]),
       submitStatusList: ref([
         {
           title: '提交成功',
@@ -321,7 +300,6 @@ export default {
       dialogConfirmFunc: ref(function () {
       }),
       collapseValue: ref([0]),
-      showSkeleton: ref(true),
       columnsArr: [],//picker数组
       ckZhBgVo: reactive(new ckZhBgVo()),
       showAddPage: ref(false),
@@ -403,7 +381,9 @@ export default {
     }
   },
   created() {
+    cssApp.showLoading();
     httpRequest.post('/swdj/xdj/sbfCkZhBgCsh.c').then((res: any) => {
+      cssApp.closeLoading();
       if (res.success) {
         this.ckZhBgVo.sbUuId = res.repData.sbUuId;
         this.nsrSbh = res.repData.nsrSbh;
@@ -426,15 +406,14 @@ export default {
           element.czlxMc = this.getMcByDm(element.czlxDm, res.repData.czlxDmbList);
 
           this.ckZhBgVo.yhZhXxList.push(element);
-          this.mainPageShow = true;
         }
+        this.mainPageShow = true;
       } else {
         this.showAddPage = false;
         this.mainPageShow = false;
         this.submitStatusFailList[0].description = res.msg;
         this.submitStatusFailShow = true;
       }
-      this.showSkeleton = false;
     })
   },
   methods: {
@@ -919,11 +898,11 @@ export default {
   height: 128px;
 }
 
-.t-result__description{
+.t-result__description {
   max-width: 300px;
 }
 
-.t-button + .t-button{
+.t-button + .t-button {
   margin-left: 0;
 }
 </style>

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { onMounted, ref, reactive } from 'vue'
+import { onMounted, ref, reactive, nextTick } from 'vue'
 import { sm4Util  } from '../../../utils/sm4.js';
 import { getReqInfo,getToken } from '../../../utils/common.js'
 import { Toast } from 'tdesign-mobile-vue';
 import httpRequest from '../../../utils/http';
-import { useRoute } from 'vue-router';
+import { default as SMGNativeJS } from '../../../utils/gt4native.js'
+import { useRouter,useRoute } from 'vue-router';
 import { IconFont } from 'tdesign-icons-vue-next';
   const getJfdc = () => {
     let obj = {
@@ -16,7 +17,6 @@ import { IconFont } from 'tdesign-icons-vue-next';
     if(propData.newCbxxArr[0].grjfxxes[0].cbrytslbdm != undefined && propData.newCbxxArr[0].grjfxxes[0].cbrytslbdm != ""){
 			obj["rycbtslb"] = propData.newCbxxArr[0].grjfxxes[0].cbrytslbdm;
 		}
-    loading.value = true;
     var data = getReqInfo("HB.QT.MDZSWJ.DZSWJ1CZ.CXDCXX",obj);
 
   const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
@@ -26,7 +26,6 @@ import { IconFont } from 'tdesign-icons-vue-next';
     a:"138589469db65ee29e1acb7a8c43087f"
   }
   httpRequest.post('',dataval).then((res)=>{
-    loading.value = false;
     var resData = JSON.parse(sm4Util.decryptData_ECB(res));
     console.log(resData)
     if(resData.head.rtn_msg.code == "000"){
@@ -41,17 +40,61 @@ import { IconFont } from 'tdesign-icons-vue-next';
 						"value":item.jfjs
 					}))
 				}
-    }else{
-      Toast(resData.head.rtn_msg.message);
+    }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+      if(resData.head.rtn_msg.reason){
+          jktext.value = resData.head.rtn_msg.reason;
+          showjkmsg.value = true;
+        }else{
+          jktext.value = resData.head.rtn_msg.message;
+          showjkmsg.value = true;
+        }
     }
     // jk(resData.body.bussinessid)
   })
   }
 
-  //缴款
-  const jk = () => {
-    loading.value = true;
-    let bussinessid = newHdxxList.value[0].jhSyJfmxLhjyBysssqs[0].jhSyJfmxLhjies[0].bussinessid;
+  //获取温馨提示
+  const getWxts = () => {
+    let obj = {
+      sbjbjgMc: newHdxxList.value[0].jhSyJfmxLhjyBysssqs[0].jhSyJfmxLhjies[0].sbjbjgmc
+    }
+    var data = getReqInfo("HB.CX.GRSBZS.DZSWJ1CZ.SBWXTS",obj);
+    const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
+
+    const dataval = {
+      json:decryptedData,
+      a:"138589469db65ee29e1acb7a8c43087f"
+    }
+    httpRequest.post('',dataval).then((res)=>{
+      var resData = JSON.parse(sm4Util.decryptData_ECB(res));
+      if(resData.head.rtn_msg.code == "000"){
+        wxts.value = resData.body.message;
+        wxtsvisibel.value = true;
+      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+        jktext.value = resData.head.rtn_msg.message;
+        showjkmsg.value = true;
+      }
+      // window.location.href = resData.body.payurl;
+    })
+  }
+
+  const wxtsConfirm = () => {
+    if(sessionStorage.getItem("zfurl")){
+      setTimeout(()=>{
+            sfzfvisibel.value = true;
+        },500)
+      let params = { url: sessionStorage.getItem("zfurl"), title:"灵活就业缴费" } 
+      SMGNativeJS.commonuseTypes.openView(params,(type, result, error) => {})
+    }else{
+      let bussinessid = newHdxxList.value[0].jhSyJfmxLhjyBysssqs[0].jhSyJfmxLhjies[0].bussinessid;
     var data = getReqInfo("HB.CX.GRSBZS.DZSWJ1CZ.LHJYJKQR2023",{"bussinessid":bussinessid});
 
     const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
@@ -61,15 +104,84 @@ import { IconFont } from 'tdesign-icons-vue-next';
       a:"138589469db65ee29e1acb7a8c43087f"
     }
     httpRequest.post('',dataval).then((res)=>{
-      loading.value = false;
       newHdxxList.value = [];
       var resData = JSON.parse(sm4Util.decryptData_ECB(res));
       if(resData.head.rtn_msg.code == "000"){
-        window.location.href = resData.body.payurl;
-      }else{
-        Toast(resData.head.rtn_msg.message)
+        newHdxxList.value = [];
+        zsxmdm.value = resData.body.zsxmDm;
+        setTimeout(()=>{
+            sfzfvisibel.value = true;
+        },500)
+         let params = { url: resData.body.payurl, title:"灵活就业缴费" } 
+        SMGNativeJS.commonuseTypes.openView(params,(type, result, error) => {})
+      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+        if(resData.head.rtn_msg.reason){
+          jktext.value = resData.head.rtn_msg.reason;
+          showjkmsg.value = true;
+        }else{
+          jktext.value = resData.head.rtn_msg.message;
+          showjkmsg.value = true;
+        }
       }
     })
+    }
+  }
+
+    //判断缴款是否成功
+  const getPayResult = () => {
+    let obj = {
+      "zsxmdm":zsxmdm.value,
+			"bussinessid":newHdxxList.value[0].jhSyJfmxLhjyBysssqs[0].jhSyJfmxLhjies[0].bussinessid
+    }
+    var data = getReqInfo("HB.CX.GRSBZS.DZSWJ1CZ.JFZTCX",obj);
+    const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
+
+    const dataval = {
+      json:decryptedData,
+      a:"138589469db65ee29e1acb7a8c43087f"
+    }
+    httpRequest.post('',dataval).then((res)=>{
+      var resData = JSON.parse(sm4Util.decryptData_ECB(res));
+      console.log(resData)
+      if(resData.head.rtn_msg.code == "000"){
+        dzsphm.value = resData.body.dzsphm;
+        jfzje.value = resData.body.jfje;
+				if(resData.body.jkzt == '1'){
+          let arr = {
+            type:"lh",
+            dzsphm:dzsphm.value,
+            zsxmdm:zsxmdm.value,
+            jfzje:jfzje.value
+          }
+          router.push({name:"zfcg",params:{data:JSON.stringify(arr)}})
+					// pageUtils.openNewWindow("/buss/a1zrr/llxy/zfcg.html",{"dzsphm":vm.dzsphm,"zsxmdm":vm.zsxmdm,"jfje":vm.jfzje})
+				}else{
+          jktext.value = resData.head.rtn_msg.reason;
+          showjkmsg.value = true;
+				}
+      }else{
+        if(resData.head.rtn_msg.reason){
+          jktext.value = resData.head.rtn_msg.reason;
+          showjkmsg.value = true;
+        }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+          jktext.value = resData.head.rtn_msg.message;
+          showjkmsg.value = true;
+        }
+      }
+    })
+  }
+
+  //缴款
+  const jk = () => {
+    getWxts();
   }
 
   const getSsq = () => {
@@ -84,6 +196,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
   }
 
   const hddsbxx = () => {
+    sessionStorage.removeItem("zfurl")
     let obj = {
 			"zsxmdm":propData.xzobj.xzlxValue,
 			// "xm":propData.item.bdjxm,
@@ -98,14 +211,13 @@ import { IconFont } from 'tdesign-icons-vue-next';
       obj["zjhm"] = propData.item.bdjzjhm;
       obj["zjlx"] = propData.item.bdjzjlxDm;
     }else{
-      obj["xm"] = dlInfo.value.fullName;
-      obj["zjhm"] = dlInfo.value.idCard;
-      obj["zjlx"] = dlInfo.value.cardType;
+      obj["xm"] = dlInfo.value.nsrmc;
+      obj["zjhm"] = dlInfo.value.nsrsbh;
+      obj["zjlx"] = dlInfo.value.sfzjlx;
     }
     if(propData.item.xh){
       obj["xh"]=propData.item.xh
     }
-    loading.value = true;
     var data = getReqInfo("HB.QT.MDZSWJ.DZSWJ1CZ.LHJYCXHDTQINFO",obj);
     const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
@@ -114,18 +226,23 @@ import { IconFont } from 'tdesign-icons-vue-next';
       a:"138589469db65ee29e1acb7a8c43087f"
     }
     httpRequest.post('',dataval).then((res)=>{
-      loading.value = false;
       var resData = JSON.parse(sm4Util.decryptData_ECB(res));
       console.log(resData)
       if(resData.head.rtn_msg.code == "000"){
         sbxxzsbz.value = "2";
         newHdxxList.value = resData.body.lhjyGzHdtqResponses;
-      }else{
-        if(resData.head.rtn_msg.reason){
-          Toast(resData.head.rtn_msg.reason);
-				}else{
-					Toast(resData.head.rtn_msg.message);
-				}
+      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+       if(resData.head.rtn_msg.reason){
+          jktext.value = resData.head.rtn_msg.reason;
+          showjkmsg.value = true;
+        }else{
+          jktext.value = resData.head.rtn_msg.message;
+          showjkmsg.value = true;
+        }
       }
       // jk(resData.body.bussinessid)
     })
@@ -148,6 +265,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
       Toast("请选择缴费档次!");
       return;
     }
+    sessionStorage.removeItem("zfurl")
     var jfdcmc = "";
 		for(var i = 0;i<jfdcOptions.value.length;i++){
 			if(jfdcValue.value == jfdcOptions.value[i].jfjs){
@@ -175,7 +293,6 @@ import { IconFont } from 'tdesign-icons-vue-next';
     if(propData.item.xh){
       obj["xh"] = propData.item.xh;
     }
-    loading.value = true;
     var data = getReqInfo("HB.CX.GRSBZS.DZSWJ1CZ.LHJYHDTQ2023",obj);
     const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
@@ -184,7 +301,6 @@ import { IconFont } from 'tdesign-icons-vue-next';
       a:"138589469db65ee29e1acb7a8c43087f"
     }
     httpRequest.post('',dataval).then((res)=>{
-      loading.value = false;
       var resData = JSON.parse(sm4Util.decryptData_ECB(res));
       console.log(resData)
       if(resData.head.rtn_msg.code == "000"){
@@ -197,8 +313,18 @@ import { IconFont } from 'tdesign-icons-vue-next';
 						Toast("当前险种存在医保核定单信息，请先完成核定单缴费")
 					}
 				}
-      }else{
-        Toast(resData.head.rtn_msg.message);
+      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+        if(resData.head.rtn_msg.reason){
+          jktext.value = resData.head.rtn_msg.reason;
+          showjkmsg.value = true;
+        }else{
+          jktext.value = resData.head.rtn_msg.message;
+          showjkmsg.value = true;
+        }
       }
       // jk(resData.body.bussinessid)
     })
@@ -214,6 +340,11 @@ import { IconFont } from 'tdesign-icons-vue-next';
 		}
   }
 
+  const sfzfConfirm = () => {
+    getPayResult()
+  }
+
+  const router = useRouter();
   const route = useRoute();
   const propData = JSON.parse(route.params.data);
   const ssqq : any = ref("请选择所属期起");
@@ -230,6 +361,19 @@ import { IconFont } from 'tdesign-icons-vue-next';
   const dlInfo : any = ref({});
   const xm : any = ref(null);
   const zjhm : any = ref(null);
+  const showjkmsg = ref(false);
+  const wxtsvisibel = ref(false);
+  const jktext = ref("");
+  const wxts = ref("");
+  const zctxVisibel : any = ref(false);
+  const zctxMessage : any = ref(null);
+  const zctxradio : any = ref(true);
+  const yzcsvisibel = ref(false);
+  const yzcstext = ref("");
+   const zsxmdm = ref(null);
+  const dzsphm = ref(null);
+  const sfzfvisibel = ref(false);
+  const jfzje = ref(null);
 
   const ssqzState = reactive({
     show: false,
@@ -266,17 +410,40 @@ import { IconFont } from 'tdesign-icons-vue-next';
     jfdcValue.value = val[0];
   };
 
+  const yzcsConfirm = () => {
+    let params = "gt4://taxapp/home/open"
+    SMGNativeJS.commonuseTypes.nativeRouter(params,(type:any, result:any, error:any) => {})
+  }
+
+  const groupChangeFn = (value: any, context: { e: Event }) => {
+    zctxradio.value = false;
+  };
+
+  const gb = () => {
+    zctxradio.value = true;
+    zctxVisibel.value = false;
+  }
+
   onMounted(async ()=>{
     try {
       dlInfo.value = await getToken();
-      if(propData.type == "dj"){
-        xm.value = propData.item.bdjxm;
-        zjhm.value = propData.item.bdjzjhm;
+      if(dlInfo.value.ok == "N"){
+        if(dlInfo.value.code == "999"){
+          yzcstext.value = dlInfo.value.msg;
+          yzcsvisibel.value = true;
+        }else{
+          jktext.value = dlInfo.value.msg;
+          showjkmsg.value = true;
+        }
       }else{
-        xm.value = dlInfo.value.fullName;
-        zjhm.value = dlInfo.value.idCard;
+        if(propData.type == "dj"){
+          xm.value = propData.item.bdjxm;
+          zjhm.value = propData.item.bdjzjhm;
+        }else{
+          xm.value = dlInfo.value.nsrmc;
+          zjhm.value = dlInfo.value.nsrsbh;
+        }
       }
-      // 这里可以使用 dlinfo 的值
     } catch (error) {
       console.error('获取 token 出错：', error);
     }
@@ -286,12 +453,18 @@ import { IconFont } from 'tdesign-icons-vue-next';
 		}else{
       hddsbxx()
     }
+    sessionStorage.removeItem("zfurl")
+    if(propData.newCbxxArr[0].zctxMessage){
+      zctxMessage.value = propData.newCbxxArr[0].zctxMessage;
+			zctxVisibel.value = true;
+		}
   })
 </script>
 
 <template>
   <div>
-    <t-list>
+    <div class="list">
+      <t-list>
       <div class="lxTitle">
         <b></b>灵活就业人员社保自主择档申报信息
       </div>
@@ -323,6 +496,51 @@ import { IconFont } from 'tdesign-icons-vue-next';
         <span class="cell">{{ jfdc }}</span>
       </t-cell>
     </t-list>
+    <div class="row" v-show="propData.jfndVal == 'lhjy998' || propData.jfndVal == 'lhjy999' || propData.jfndVal == 'lhjy997'">
+      <t-button size="large" class="tbtn" theme="primary" block @click="newHdxx">申报信息</t-button>
+    </div>
+    <t-list v-show="newHdxxList.length > 0">
+        <div class="lxTitle">
+          <b></b>申报信息
+        </div>
+        <div v-show="sbxxzsbz == '1'">
+          <div class="outnew" v-for="(element,index) in newHdxxList" :key="index">
+              <div class="newDiv">
+								<div class="timeTitle">{{element.ssqqtossqz}}</div>
+								<div class="newcenter" v-for="(item,idx) in element.jhSyJfmxLhjyBysssqs" :key="idx">
+									<p class=""><span>缴费险种:</span><span>{{item.zspmmc}}</span></p>
+									<p class="fkjemxp" @click="showFkjemx(idx,index)"><span>费款金额:</span><span>{{item.je}}元</span><icon-font name="caret-up-small" size="large" v-if="fkjemx == idx" class="fkjemxSpan"/><icon-font name="caret-down-small"  size="large" v-else class="fkjemxSpan"/></p>
+									<p v-if="(item.jhSyJfmxLhjies[0].sjly == '02' || item.jhSyJfmxLhjies[0].sjlymc == '03') && propData.xzobj.xzlxValue == '10201'"><span>信息来源:</span><span>人社核定单</span></p>
+									<p v-if="(item.jhSyJfmxLhjies[0].sjly == '02' || item.jhSyJfmxLhjies[0].sjlymc == '03') && propData.xzobj.xzlxValue == '10203'"><span>信息来源:</span><span>医保核定单</span></p>
+									<div v-if="fkjemx == idx && outside == index">
+										<div class="timeTitle">费款金额明细</div>
+										<div class="fkjemx newcenter" v-for="(ele,ind) in item.jhSyJfmxLhjies" :key="ind">
+											<p><span>{{ele.fkssqq}}</span><span>{{ele.jfje}}元/月</span></p>
+										</div>
+									</div>
+								</div>
+							</div>
+          </div>
+        </div>
+        <div v-show="sbxxzsbz == '2'">
+          <div class="outnew" v-for="(element,index) in newHdxxList" :key="index">
+              <div class="newDiv">
+								<div class="timeTitle">{{element.ssqqtossqz}}</div>
+								<div class="newcenter" v-for="(item,idx) in element.jhSyJfmxLhjyBysssqs" :key="idx">
+									<p class=""><span>缴费险种:</span><span>{{item.zspmmc}}</span></p>
+									<p class="fkjemxp" @click="showFkjemx(idx,index)"><span>费款金额:</span><span>{{item.je}}元</span><icon-font name="caret-up-small" size="large" v-if="fkjemx == idx" class="fkjemxSpan"/><icon-font name="caret-down-small"  size="large" v-else class="fkjemxSpan"/></p>
+									<p v-if="(item.jhSyJfmxLhjies[0].sjly == '02' || item.jhSyJfmxLhjies[0].sjlymc == '03') && propData.xzobj.xzlxValue == '10201'"><span>信息来源:</span><span>人社核定单</span></p>
+									<p v-if="(item.jhSyJfmxLhjies[0].sjly == '02' || item.jhSyJfmxLhjies[0].sjlymc == '03') && propData.xzobj.xzlxValue == '10203'"><span>信息来源:</span><span>医保核定单</span></p>
+									<p><span>经办机构:</span><span>{{element.jhSyJfmxLhjyBysssqs[0].sbjbjgmc}}</span></p>
+								</div>
+							</div>
+          </div>
+        </div>
+      </t-list>
+      <div class="row" v-show="newHdxxList.length > 0">
+        <t-button class="tbtn" size="large" theme="primary" block @click="jk">缴款</t-button>
+      </div>
+    </div>
     <t-popup v-model="ssqqState.show" placement="bottom">
       <t-picker
         v-model="ssqqState.ssqqData"
@@ -354,57 +572,69 @@ import { IconFont } from 'tdesign-icons-vue-next';
       >
     </t-popup>
     <!-- <t-button size="large" theme="primary" block @click="newHdxx">申报信息</t-button> -->
-    <div class="row" v-show="propData.jfndVal == 'lhjy998' || propData.jfndVal == 'lhjy999' || propData.jfndVal == 'lhjy997'">
-      <t-button size="large" theme="primary" block @click="newHdxx">申报信息</t-button>
-    </div>
-    <t-list v-show="newHdxxList.length > 0">
-        <div class="lxTitle">
-          <b></b>申报信息
-        </div>
-        <div v-show="sbxxzsbz == '1'">
-          <div v-for="(element,index) in newHdxxList" :key="index">
-              <div class="newDiv">
-								<div class="timeTitle">{{element.ssqqtossqz}}</div>
-								<div class="newcenter" v-for="(item,idx) in element.jhSyJfmxLhjyBysssqs" :key="idx">
-									<p class=""><span>缴费险种:</span><span>{{item.zspmmc}}</span></p>
-									<p class="fkjemxp" @click="showFkjemx(idx,index)"><span>费款金额:</span><span>{{item.je}}元</span><icon-font name="caret-up-small" size="large" v-if="fkjemx == idx" class="fkjemxSpan"/><icon-font name="caret-down-small"  size="large" v-else class="fkjemxSpan"/></p>
-									<p v-if="(item.jhSyJfmxLhjies[0].sjly == '02' || item.jhSyJfmxLhjies[0].sjlymc == '03') && propData.xzobj.xzlxValue == '10201'"><span>信息来源:</span><span>人社核定单</span></p>
-									<p v-if="(item.jhSyJfmxLhjies[0].sjly == '02' || item.jhSyJfmxLhjies[0].sjlymc == '03') && propData.xzobj.xzlxValue == '10203'"><span>信息来源:</span><span>医保核定单</span></p>
-									<div v-if="fkjemx == idx && outside == index">
-										<div class="timeTitle">费款金额明细</div>
-										<div class="fkjemx newcenter" v-for="(ele,ind) in item.jhSyJfmxLhjies" :key="ind">
-											<p><span>{{ele.fkssqq}}</span><span>{{ele.jfje}}元/月</span></p>
-										</div>
-									</div>
-								</div>
-							</div>
-          </div>
-        </div>
-        <div v-show="sbxxzsbz == '2'">
-          <div v-for="(element,index) in newHdxxList" :key="index">
-              <div class="newDiv">
-								<div class="timeTitle">{{element.ssqqtossqz}}</div>
-								<div class="newcenter" v-for="(item,idx) in element.jhSyJfmxLhjyBysssqs" :key="idx">
-									<p class=""><span>缴费险种:</span><span>{{item.zspmmc}}</span></p>
-									<p class="fkjemxp" @click="showFkjemx(idx,index)"><span>费款金额:</span><span>{{item.je}}元</span><icon-font name="caret-up-small" size="large" v-if="fkjemx == idx" class="fkjemxSpan"/><icon-font name="caret-down-small"  size="large" v-else class="fkjemxSpan"/></p>
-									<p v-if="(item.jhSyJfmxLhjies[0].sjly == '02' || item.jhSyJfmxLhjies[0].sjlymc == '03') && propData.xzobj.xzlxValue == '10201'"><span>信息来源:</span><span>人社核定单</span></p>
-									<p v-if="(item.jhSyJfmxLhjies[0].sjly == '02' || item.jhSyJfmxLhjies[0].sjlymc == '03') && propData.xzobj.xzlxValue == '10203'"><span>信息来源:</span><span>医保核定单</span></p>
-									<p><span>经办机构:</span><span>{{element.jhSyJfmxLhjyBysssqs[0].sbjbjgmc}}</span></p>
-								</div>
-							</div>
-          </div>
-        </div>
-      </t-list>
-      <t-loading text="加载中" :loading="loading" layout="vertical" fullscreen />
-      <div class="row" v-show="newHdxxList.length > 0">
-        <t-button size="large" theme="primary" block @click="jk">缴款</t-button>
+    
+       <t-dialog
+      v-model:visible="showjkmsg"
+      :content="jktext"
+      confirm-btn="确定"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="wxtsvisibel"
+      cancel-btn="退出缴费"
+      confirm-btn="继续缴费"
+      @confirm="wxtsConfirm"
+      @cancel="wxtsvisibel = false"
+    >
+      <div v-html="wxts"></div>
+    </t-dialog>
+    <t-dialog
+      v-model:visible="zctxVisibel"
+      title="温馨提示"
+      :close-on-overlay-click="false"
+    >
+      <div>
+        {{zctxMessage}}
       </div>
+      <div>
+        <t-radio-group :default-value="zctxradio" class="radio-group-demo" @change="groupChangeFn">
+          <t-radio name="radio" value="1" label="阅读完毕，我已知晓" />
+        </t-radio-group>
+      </div>
+      <div>
+        <t-button size="large" theme="primary" block @click="gb" :disabled="zctxradio" >确定</t-button>
+      </div>
+    </t-dialog>
+    <t-dialog
+      v-model:visible="yzcsvisibel"
+      :content="yzcstext"
+      confirm-btn="确定"
+      @confirm="yzcsConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="sfzfvisibel"
+      title="温馨提示"
+      content="是否已完成支付?"
+      confirm-btn="已完成支付"
+      cancel-btn="继续支付"
+      @confirm="sfzfConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
   </div>
 </template>
 
 <style scoped>
   .row{
-    margin-top: 20px;
+    padding: 20px 0;
+    display: flex;
+    justify-content: center;
+  }
+  .list{
+    background-color: #fff;
   }
   .newinfoItemDe{
   	width: 100%;
@@ -416,10 +646,16 @@ import { IconFont } from 'tdesign-icons-vue-next';
   	border-bottom: 1px solid #eee;
   	margin-bottom: 10px;
   }
+  .outnew{
+    display: flex;
+    justify-content: center;
+  }
   .newDiv{
+    width: 80%;
+    background-color: #fff;
   	padding:3%;
     margin-bottom: 8px;
-  	border: 1px solid #999;
+    box-shadow: 2px 2px 5px 3px #eee;
   	border-top-right-radius:8px ;
   	border-top-left-radius:8px ;
   	border-bottom-right-radius:8px ;
@@ -452,5 +688,8 @@ import { IconFont } from 'tdesign-icons-vue-next';
   }
   .fkjemxp{
   	position: relative;
+  }
+  .tbtn{
+    width: 50%;
   }
 </style>

@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { onMounted, ref, reactive } from 'vue'
 import { sm4Util  } from '../../utils/sm4.js';
-import { getReqInfo } from '../../utils/common.js'
+import { getReqInfo,getToken } from '../../utils/common.js'
+import { default as SMGNativeJS } from '../../utils/gt4native.js'
 import { Toast } from 'tdesign-mobile-vue';
 import httpRequest from '../../utils/http';
 import { useRouter,useRoute } from 'vue-router';
 
 //城乡居民养老登记信息查询
   const getCxjmylSbdjxx = () => {
-  loading.value = true;
   var data = getReqInfo("HB.CX.GRSBZS.DZSWJ1CZ.CXYL1DJCB",{"xh":xh.value})
   const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
@@ -17,7 +17,6 @@ import { useRouter,useRoute } from 'vue-router';
     a:"138589469db65ee29e1acb7a8c43087f"
   }
   httpRequest.post('',dataval).then((res)=>{
-    loading.value = false;
     var resData = JSON.parse(sm4Util.decryptData_ECB(res));
     console.log(resData.body)
     if(resData.head.rtn_msg.code == "000"){
@@ -39,18 +38,25 @@ import { useRouter,useRoute } from 'vue-router';
         value:item.jfdc,
         je:item.jfdcje
       }));
-    }else{
-      Toast(resData.head.rtn_msg.message);
-      setTimeout(()=>{
-        router.back();
-      },300)
+    }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+      if(resData.head.rtn_msg.reason){
+          msgtext.value = resData.head.rtn_msg.reason;
+          showmsg.value = true;
+        }else{
+          msgtext.value = resData.head.rtn_msg.message;
+          showmsg.value = true;
+        }
     }
     // jk(resData.body.bussinessid)
   })
   }
 
-  //缴款
-  const jk = () => {
+  //获取温馨提示
+  const getWxts = () => {
     if(!jflxValue.value){
 				Toast("请选择缴费类型")
 				return
@@ -65,7 +71,42 @@ import { useRouter,useRoute } from 'vue-router';
 				Toast("请选择缴费档次")
 				return
 			}
-    let bussinessid = ybxxList.value[0].bussinessid;
+    let obj = {
+      sbjbjgMc: ybxxList.value[0].jbjgmc
+    }
+    var data = getReqInfo("HB.CX.GRSBZS.DZSWJ1CZ.SBWXTS",obj);
+    const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
+
+    const dataval = {
+      json:decryptedData,
+      a:"138589469db65ee29e1acb7a8c43087f"
+    }
+    httpRequest.post('',dataval).then((res)=>{
+      var resData = JSON.parse(sm4Util.decryptData_ECB(res));
+      if(resData.head.rtn_msg.code == "000"){
+        wxts.value = resData.body.message;
+        wxtsvisibel.value = true;
+      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+        jktext.value = resData.head.rtn_msg.message;
+        showjkmsg.value = true;
+      }
+      // window.location.href = resData.body.payurl;
+    })
+  }
+
+  const wxtsConfirm = () => {
+    if(sessionStorage.getItem("zfurl")){
+      setTimeout(()=>{
+            sfzfvisibel.value = true;
+        },500)
+      let params = { url: sessionStorage.getItem("zfurl"), title:"城乡居民养老缴费" } 
+      SMGNativeJS.commonuseTypes.openView(params,(type, result, error) => {})
+    }else{
+      let bussinessid = ybxxList.value[0].bussinessid;
     var obj = {
         "bussinessid":bussinessid,
 				"jflx":jflxValue.value,
@@ -74,9 +115,7 @@ import { useRouter,useRoute } from 'vue-router';
     if(jflxValue.value != "01"){
       obj['bjns'] = bjnsValue.value
     }
-    loading.value = true;
     var data = getReqInfo("HB.QT.GRSBZS.DZSWJ1CZ.CXYL1TDBC",obj);
-
     const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
     const dataval = {
@@ -84,16 +123,89 @@ import { useRouter,useRoute } from 'vue-router';
       a:"138589469db65ee29e1acb7a8c43087f"
     }
     httpRequest.post('',dataval).then((res)=>{
-      loading.value = false;
       var resData = JSON.parse(sm4Util.decryptData_ECB(res));
       if(resData.head.rtn_msg.code == "000"){
-        window.location.href = resData.body.payurl;
-      }else{
-        Toast(resData.head.rtn_msg.message);
+        zsxmdm.value = resData.body.zsxmDm;
+        sessionStorage.setItem("zfurl",resData.body.payurl)
+        setTimeout(()=>{
+            sfzfvisibel.value = true;
+        },500)
+        let params = { url: resData.body.payurl, title:"城乡居民养老缴费" } 
+        SMGNativeJS.commonuseTypes.openView(params,(type, result, error) => {})
+      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+        if(resData.head.rtn_msg.reason){
+          jktext.value = resData.head.rtn_msg.reason;
+          showjkmsg.value = true;
+        }else{
+          jktext.value = resData.head.rtn_msg.message;
+          showjkmsg.value = true;
+        }
       }
-      console.log(resData)
       
     })
+    }
+  }
+
+   //判断缴款是否成功
+  const getPayResult = () => {
+    let obj = {
+      "zsxmdm":zsxmdm.value,
+			"bussinessid":ybxxList.value[0].bussinessid
+    }
+    var data = getReqInfo("HB.CX.GRSBZS.DZSWJ1CZ.JFZTCX",obj);
+    const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
+
+    const dataval = {
+      json:decryptedData,
+      a:"138589469db65ee29e1acb7a8c43087f"
+    }
+    httpRequest.post('',dataval).then((res)=>{
+      var resData = JSON.parse(sm4Util.decryptData_ECB(res));
+      console.log(resData)
+      if(resData.head.rtn_msg.code == "000"){
+        dzsphm.value = resData.body.dzsphm;
+				if(resData.body.jkzt == '1'){
+          let arr = {
+            type:"yl",
+            dzsphm:dzsphm.value,
+            zsxmdm:zsxmdm.value,
+            jfzje:jfzje.value
+          }
+          router.push({name:"zfcg",params:{data:JSON.stringify(arr)}})
+					// pageUtils.openNewWindow("/buss/a1zrr/llxy/zfcg.html",{"dzsphm":vm.dzsphm,"zsxmdm":vm.zsxmdm,"jfje":vm.jfzje})
+				}else{
+          jktext.value = resData.head.rtn_msg.reason;
+          showjkmsg.value = true;
+				}
+      }else{
+        if(resData.head.rtn_msg.reason){
+          jktext.value = resData.head.rtn_msg.reason;
+          showjkmsg.value = true;
+        }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+          jktext.value = resData.head.rtn_msg.message;
+          showjkmsg.value = true;
+        }
+      }
+    })
+  }
+
+
+  //缴款
+  const jk = () => {
+    getWxts()
+  }
+  
+  const yzcsConfirm = () => {
+    let params = "gt4://taxapp/home/open"
+    SMGNativeJS.commonuseTypes.nativeRouter(params,(type:any, result:any, error:any) => {})
   }
 
   const router = useRouter();
@@ -113,7 +225,20 @@ import { useRouter,useRoute } from 'vue-router';
   const jfzje : any = ref(0);
   const ycxbjns : any = ref(null);
   const xh : any = ref(null);
+  const xm : any = ref(null);
+  const zjhm : any = ref(null);
   const loading = ref(false);
+  const showmsg = ref(false);
+  const msgtext = ref("");
+  const showjkmsg = ref(false);
+  const wxtsvisibel = ref(false);
+  const jktext = ref("");
+  const wxts = ref("");
+  const yzcsvisibel = ref(false);
+  const yzcstext = ref("");
+  const zsxmdm = ref(null);
+  const dzsphm = ref(null);
+  const sfzfvisibel = ref(false);
 
   const cityState = reactive({
     show: false,
@@ -182,25 +307,57 @@ import { useRouter,useRoute } from 'vue-router';
       jfdcState.show = true
   }
 
-  onMounted(()=>{
+  const msgConfirm = () => {
+    router.back();
+  }
+
+  const sfzfConfirm = () => {
+    getPayResult()
+  }
+
+  onMounted(async ()=>{
+    try {
+      let token = await getToken();
+      if(token.ok == "N"){
+        if(token.code == "999"){
+          yzcstext.value = token.msg;
+          yzcsvisibel.value = true;
+        }else{
+          jktext.value = token.msg;
+          showjkmsg.value = true;
+        }
+      }else{
+         // 这里可以使用 dlinfo 的值
+        if(propData.type == "dj"){
+          xm.value = propData.item.bdjxm;
+          zjhm.value = propData.item.bdjzjhm;
+        }else{
+          xm.value = token.nsrmc;
+          zjhm.value = token.nsrsbh;
+        }
+      }
+    } catch (error) {
+      console.error('获取 token 出错：', error);
+    }
     if(propData.type == "dj"){
       xh.value = propData.item.xh;
     }
     getCxjmylSbdjxx()
+    sessionStorage.removeItem("zfurl")
   })
 </script>
 
 <template>
   <div>
     <t-list v-for="(element,idx) in ybxxList" :key="idx">
-      <!-- <t-cell align="middle">
+      <t-cell align="middle">
         <span class="cell">姓名：</span>
-        <span class="cell">{{ item.sbh }}</span>
+        <span class="cell">{{ xm }}</span>
       </t-cell>
       <t-cell align="middle">
         <span class="cell">证件号码：</span>
-        <span class="cell">{{ item.jbjgmc }}</span>
-      </t-cell> -->
+        <span class="cell">{{ zjhm }}</span>
+      </t-cell>
        <t-cell align="middle">
           <span class="cellt">劳动机构：</span>
           <span class="cell">{{ element.jbjgmc }}</span>
@@ -264,10 +421,51 @@ import { useRouter,useRoute } from 'vue-router';
         <template #option="item">{{ item.label }}</template></t-picker
       >
     </t-popup>
+    <t-dialog
+      v-model:visible="showmsg"
+      :content="msgtext"
+      confirm-btn="确定"
+      @confirm="msgConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="showjkmsg"
+      :content="jktext"
+      confirm-btn="确定"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="wxtsvisibel"
+      cancel-btn="退出缴费"
+      confirm-btn="继续缴费"
+      @confirm="wxtsConfirm"
+      @cancel="wxtsvisibel = false"
+    >
+      <div v-html="wxts"></div>
+    </t-dialog>
+    <t-dialog
+      v-model:visible="yzcsvisibel"
+      :content="yzcstext"
+      confirm-btn="确定"
+      @confirm="yzcsConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="sfzfvisibel"
+      title="温馨提示"
+      content="是否已完成支付?"
+      confirm-btn="已完成支付"
+      cancel-btn="继续支付"
+      @confirm="sfzfConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
     <div class="row" v-show="ybxxList">
       <t-button size="large" theme="primary" block @click="jk">缴款</t-button>
     </div>
-    <t-loading text="加载中" :loading="loading" layout="vertical" fullscreen />
   </div>
 </template>
 

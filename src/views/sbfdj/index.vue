@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import { sm4Util } from '../../utils/sm4.js';
-import { getReqInfo } from '../../utils/common.js'
+import { getReqInfo,getToken } from '../../utils/common.js'
+import { default as SMGNativeJS } from '../../utils/gt4native.js'
 import { Toast } from 'tdesign-mobile-vue';
 import httpRequest from '../../utils/http'
 import { Icon } from 'tdesign-icons-vue-next';
@@ -9,7 +10,6 @@ import { useRouter,useRoute } from 'vue-router';
 
 // 获取人员信息
 const getSbdjry = () => {
-  loading.value = true;
   const data = getReqInfo("HB.CX.GRSBZS.DZSWJ1CX.DAJIAOCX",{"xzlx":xzlx.value});
   const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
   const dataval = {
@@ -19,7 +19,6 @@ const getSbdjry = () => {
   httpRequest.post('', dataval).then((res) => {
     var resData = JSON.parse(sm4Util.decryptData_ECB(res));
     console.log(resData)
-    loading.value = false;
     if (resData.head.rtn_msg.code == "000") {
       if (resData.body.ryxxsList.length > 0) {
         djryxxList.value = resData.body.ryxxsList;
@@ -53,8 +52,13 @@ const getSbdjry = () => {
       } else {
         djryxxList.value = resData.body.ryxxsList;
       }
-    } else {
-      Toast(resData.head.rtn_msg.message);
+    } else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else {
+      jktext.value = resData.head.rtn_msg.message;
+      showjkmsg.value = true;
     }
   })
 }
@@ -89,8 +93,12 @@ const propData = JSON.parse(route.params.data);
 const djryxxList: any = ref(null);
 const value : any = ref([]);
 const delDialog : any = ref(false);
-const loading = ref(false);
+const delsuces : any = ref(false);
 const xzlx : any = ref(null);
+const showjkmsg = ref(false);
+const jktext = ref("");
+const yzcsvisibel = ref(false);
+const yzcstext = ref("");
 
 const onChange = (idx: number, context: { e: Event }, index: number) => {
   
@@ -104,6 +112,11 @@ const onChange = (idx: number, context: { e: Event }, index: number) => {
   }
 };
 
+const delConfirm = () => {
+  value.value = [];
+  getSbdjry();
+}
+
 const onConfirm = () => {
   let xhList = [];
   for (const item of value.value) {
@@ -112,8 +125,7 @@ const onConfirm = () => {
       xhList.push(targetObject.ryxxList[item.idx].xh);
     }
   }
-  loading.value = true;
-  var data = getReqInfo("HB.QT.GRSBZS.DZSWJ1CX.DAJIAODEL",{"xh":xhList , "xzlx":"01"});
+  var data = getReqInfo("HB.QT.GRSBZS.DZSWJ1CX.DAJIAODEL",{"xh":xhList , "xzlx":xzlx.value});
   const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
   const dataval = {
@@ -121,17 +133,24 @@ const onConfirm = () => {
     a:"138589469db65ee29e1acb7a8c43087f"
   }
   httpRequest.post('',dataval).then((res)=>{
-    loading.value = false;
     var resData = JSON.parse(sm4Util.decryptData_ECB(res));
     console.log(resData)
     if(resData.head.rtn_msg.code == "000"){
-      value.value = [];
-      getSbdjry();
-    }else{
-      Toast(resData.head.rtn_msg.message);
+      delsuces.value = true;
+    }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+      jktext.value = resData.head.rtn_msg.message;
+      showjkmsg.value = true;
     }
   })
 }
+const yzcsConfirm = () => {
+    let params = "gt4://taxapp/home/open"
+    SMGNativeJS.commonuseTypes.nativeRouter(params,(type:any, result:any, error:any) => {})
+  }
 
 const delet = () => {
   if(value.value.length == 0){
@@ -142,7 +161,10 @@ const delet = () => {
 }
 
 const add = () => {
-  router.push({ name: 'adddjr', params: { data: xzlx.value }});
+  let obj = {
+    xzlx : xzlx.value
+  }
+  router.push({ name: 'adddjr', params: { data: JSON.stringify(obj) }});
 }
 
 const next = () => {
@@ -185,7 +207,21 @@ const next = () => {
 	}
 };
 
-onMounted(() => {
+onMounted(async () => {
+  try {
+      let token = await getToken();
+      if(token.ok == "N"){
+        if(token.code == "999"){
+          yzcstext.value = token.msg;
+          yzcsvisibel.value = true;
+        }else{
+          jktext.value = token.msg;
+          showjkmsg.value = true;
+        }
+      }
+    } catch (error) {
+      console.error('获取 token 出错：', error);
+    }
   if(propData.djlj == "3"){
     xzlx.value = "02";
   }else{
@@ -203,6 +239,17 @@ onMounted(() => {
 
 <template>
   <div class="out">
+    <div class="gnbtn">
+      <div class="gndiv" @click="add">
+        <img class="img" src="../../assets/add.png" alt="">
+        <span>添加代缴人员</span>
+      </div>
+      <t-divider layout="vertical" />
+      <div class="gndiv" @click="delet">
+        <img class="img" src="../../assets/delete.png" alt="">
+        <span>删除代缴人员</span>
+      </div>
+    </div>
     <t-list v-for="(item, index) in djryxxList" :key="index" class="djryxxList">
       <div class="lxTitle">
         <b></b>{{ item.gxbqmc }}
@@ -226,10 +273,10 @@ onMounted(() => {
       </t-checkbox-group>
     </t-list>
     <div class="row">
-      <div class="addordelet">
+      <!-- <div class="addordelet">
         <t-button class="adbtn" size="large" theme="primary" @click="add">增加</t-button>
         <t-button class="adbtn" size="large" theme="primary" @click="delet">删除</t-button>
-      </div>
+      </div> -->
       <div class="tonext">
          <t-button class="nextbtn" size="large" theme="primary" block @click="next">下一步</t-button>
       </div>
@@ -243,14 +290,37 @@ onMounted(() => {
       @confirm="onConfirm"
     >
     </t-dialog>
-    <t-loading text="加载中" :loading="loading" layout="vertical" fullscreen />
+    <t-dialog
+      v-model:visible="delsuces"
+      content="删除成功"
+      confirm-btn="确定"
+      @confirm="delConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="showjkmsg"
+      :content="jktext"
+      confirm-btn="确定"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="yzcsvisibel"
+      :content="yzcstext"
+      confirm-btn="确定"
+      @confirm="yzcsConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
   </div>
 </template>
 
 <style scoped>
 .out{
   min-height: 100%;
-  padding-bottom: 7.5rem;
+  padding-top: 2.5rem;
+  padding-bottom: 4.5rem;
 }
 .row{
   width: 100%;
@@ -258,7 +328,7 @@ onMounted(() => {
   bottom: 0;
   left: 0;
   z-index: 12;
-  padding-bottom: 1rem;
+  padding: 1rem 0;
   background-color: #fff;
 }
 
@@ -268,6 +338,7 @@ onMounted(() => {
 
 .cellbody {
   width: 100%;
+  background-color: #fff;
 }
 
 .pcell {
@@ -283,8 +354,9 @@ onMounted(() => {
   border-radius: 6px;
   overflow: hidden;
   box-sizing: border-box;
-  border: 1.5px solid #000;
+  border: 1.5px solid #eee;
   margin-bottom: 0.3rem;
+  box-shadow: 2px 2px 5px 3px #eee;
 }
 
 .card--active {
@@ -333,5 +405,25 @@ onMounted(() => {
 }
 .nextbtn{
   width: 95%;
+}
+.gnbtn{
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  background: #fff;
+  z-index: 10;
+}
+.gndiv{
+  display: flex;
+  align-items: center;
+}
+.img{
+  width: 1.5rem;
+  height: 1.5rem;
+  padding-right: 0.3rem;
 }
 </style>

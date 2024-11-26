@@ -70,7 +70,7 @@ import { Toast } from 'tdesign-mobile-vue';
     <img :src="wszmPicture" id="pictureUrl" style="width: 100%" data-preview-src="" data-preview-group="1" alt="加载失败"/>
   </div>
   <div class="button-group">
-    <t-button class="tbtn" theme="primary" type="submit" size="large" @click="save">保存到相册</t-button>
+    <t-button class="tbtn" theme="primary" type="submit" size="large" @click="save">保存并分享</t-button>
   </div>
 </template>
 

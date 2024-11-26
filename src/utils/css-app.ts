@@ -68,16 +68,17 @@ function toast(message: string) {
 }
 
 function showLoading(duration?: number) {
+    if (!duration) {
+        duration = 2000;
+    }
     Toast({
         theme: 'loading',
         direction: 'column',
-        placement: 'bottom',
         duration: duration,
         message: '加载中 ... ',
         preventScrollThrough: true,
         showOverlay: true,
     });
-
 }
 
 function clearToast() {

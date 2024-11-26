@@ -14,15 +14,13 @@ import { useRouter,useRoute } from 'vue-router';
 			      'zjhm':propData.item.zjhm,
 			      'type':"1"
         }
-        loading.value = true;
-        var data = getReqInfo("TEST.HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHCKZHBG",obj); 
+        var data = getReqInfo("HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHCKZHBG",obj); 
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
           a:"138589469db65ee29e1acb7a8c43087f"
         } 
         httpRequest.post('',dataval).then((res)=>{
-          loading.value = false;
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
@@ -32,21 +30,25 @@ import { useRouter,useRoute } from 'vue-router';
 			      }else{
               ckzhvisible.value = true;
 			      }
-          }else{
-            Toast(resData.head.rtn_msg.message);
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+             jktext.value = resData.head.rtn_msg.message;
+              showjkmsg.value = true;
           }
         })
     }
 
     //医保退费详情
     const queryYbckzhbg = () => {
-        loading.value = true;
         let obj = {
             'type':"1",
 			      'xm':propData.djxx.xm,
 			      'zjhm':propData.djxx.zjhm
         }
-        var data = getReqInfo("TEST.HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHCKZHBG",obj); 
+        var data = getReqInfo("HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHCKZHBG",obj); 
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
@@ -54,7 +56,6 @@ import { useRouter,useRoute } from 'vue-router';
         } 
         console.log(JSON.stringify(data))
         httpRequest.post('',dataval).then((res)=>{
-          loading.value = false;
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
@@ -63,8 +64,13 @@ import { useRouter,useRoute } from 'vue-router';
 			      }else{
               ckzhvisible.value = true;
 			      }
-          }else{
-            Toast(resData.head.rtn_msg.message);
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+             jktext.value = resData.head.rtn_msg.message;
+              showjkmsg.value = true;
           }
         })
     }
@@ -76,15 +82,13 @@ import { useRouter,useRoute } from 'vue-router';
 			      'zjhm':propData.djxx.zjhm,
 			      'type':"1"
         }
-        loading.value = true;
-        var data = getReqInfo("TEST.HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHCKZHBG",obj); 
+        var data = getReqInfo("HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHCKZHBG",obj); 
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
           a:"138589469db65ee29e1acb7a8c43087f"
         }
         httpRequest.post('',dataval).then((res)=>{
-          loading.value = false;
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
@@ -94,8 +98,13 @@ import { useRouter,useRoute } from 'vue-router';
 			      }else{
               ckzhvisible.value = true;
 			      }
-          }else{
-            Toast(resData.head.rtn_msg.message);
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+             jktext.value = resData.head.rtn_msg.message;
+              showjkmsg.value = true;
           }
         })
     }
@@ -111,15 +120,29 @@ import { useRouter,useRoute } from 'vue-router';
     } 
 
     const txckzh = () => {
-      router.push({ name: 'sbfckzhbg' })
+      let routePath = 'gt4://taxapp/home/openGncd'
+      let params = {
+        gndm: "APP0642000000000001",
+        params: {"randomKey": ""}
+      }
+      SMGNativeJS.commonuseTypes.nativeRouter(routePath,params,(type, result, error) => {})
+      // router.push({ name: 'sbfckzhbg' })
     }
+
+    const yzcsConfirm = () => {
+    let params = "gt4://taxapp/home/open"
+    SMGNativeJS.commonuseTypes.nativeRouter(params,(type:any, result:any, error:any) => {})
+  }
 
     const router = useRouter();
     const cxList : any = ref([]);
-    const loading = ref(false);
     const ckzhvisible : any = ref(false);
     const route = useRoute();
     const propData = JSON.parse(route.params.data);
+    const showjkmsg = ref(false);
+    const jktext = ref("");
+    const yzcsvisibel = ref(false);
+    const yzcstext = ref("");
 
   onMounted(()=>{
     console.log(propData)
@@ -190,7 +213,21 @@ import { useRouter,useRoute } from 'vue-router';
       :close-on-overlay-click="false"
     >
     </t-dialog>
-    <t-loading text="加载中" :loading="loading" layout="vertical" />
+    <t-dialog
+      v-model:visible="showjkmsg"
+      :content="jktext"
+      confirm-btn="确定"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="yzcsvisibel"
+      :content="yzcstext"
+      confirm-btn="确定"
+      @confirm="yzcsConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
   </div>
 </template>
 
@@ -208,10 +245,19 @@ import { useRouter,useRoute } from 'vue-router';
   .tbtn{
     width: 45%;
   }
+  .newDiv{
+    padding: 10px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
   .newcenter{
+    width: 90%;
+    background-color: #fff;
   	padding:10px;
     margin-bottom: 8px;
-  	border: 1px solid #999;
+  	/* border: 1px solid #999; */
+    box-shadow: 2px 2px 5px 3px #eee;
   	border-top-right-radius:8px ;
   	border-top-left-radius:8px ;
   	border-bottom-right-radius:8px ;

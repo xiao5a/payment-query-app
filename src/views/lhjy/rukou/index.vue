@@ -29,14 +29,14 @@ import { useRouter } from 'vue-router';
 <template>
   <div>
     <t-list >
-      <t-cell align="middle" arrow @click="next('zj')">
-        <span class="cell">灵活就业人员社会保险</span>
+       <t-cell align="middle" arrow @click="next('zj')">
+        <div class="cell"><img src="../../../assets/icon_ip6@2x.png" alt=""><span>灵活就业人员社保自缴</span></div>
       </t-cell>
       <t-cell align="middle" arrow @click="next('dj')">
-        <span class="cell">灵活就业社保代缴</span>
+        <div class="cell"><img src="../../../assets/lhjy.png" alt=""><span>灵活就业人员社保代缴</span></div>
       </t-cell>
       <t-cell align="middle" arrow @click="next('ck')">
-        <span class="cell">灵活就业社保缴费查询</span>
+        <div class="cell"><img src="../../../assets/icon_ip15@2x.png" alt=""><span>灵活就业人员社保缴费记录查询</span></div>
       </t-cell>
     </t-list>
   </div>
@@ -45,5 +45,15 @@ import { useRouter } from 'vue-router';
 <style scoped>
   .row{
     margin-top: 20px;
+  }
+  .cell{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .cell img{
+    width: 3rem;
+    height: 3rem;
+    margin-right: 1rem;
   }
 </style>

@@ -30,13 +30,13 @@ import { useRouter } from 'vue-router';
   <div>
     <t-list >
       <t-cell align="middle" arrow @click="next('zj')">
-        <span class="cell">城乡居民养老自缴</span>
+        <div class="cell"><img src="../../../assets/icon_ip8@2x.png" alt=""><span>城乡居民养老保险自缴</span></div>
       </t-cell>
       <t-cell align="middle" arrow @click="next('dj')">
-        <span class="cell">城乡居民养老代缴</span>
+        <div class="cell"><img src="../../../assets/icon_ip9@2x.png" alt=""><span>城乡居民养老保险代缴</span></div>
       </t-cell>
       <t-cell align="middle" arrow @click="next('ck')">
-        <span class="cell">城乡养老缴费及证明查询</span>
+        <div class="cell"><img src="../../../assets/icon_ip10@2x.png" alt=""><span>城乡居民养老缴费记录查询</span></div>
       </t-cell>
     </t-list>
   </div>
@@ -45,5 +45,15 @@ import { useRouter } from 'vue-router';
 <style scoped>
   .row{
     margin-top: 20px;
+  }
+  .cell{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .cell img{
+    width: 3rem;
+    height: 3rem;
+    margin-right: 1rem;
   }
 </style>

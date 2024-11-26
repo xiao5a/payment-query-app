@@ -22,14 +22,19 @@ import { useRouter,useRoute } from 'vue-router';
                 label:item.code_name,
                 value:item.code
             }))
-          }else{
-            Toast(resData.head.rtn_msg.message);
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            jktext.value = resData.head.rtn_msg.Message;
+            showjkmsg.value = true;
           }
         })
     }
 
     const route = useRoute();
-    const propData = route.params.data;
+    const propData = JSON.parse(route.params.data);
     const router = useRouter();
     const name : any = ref(null);
     const zjhm : any = ref(null);
@@ -44,7 +49,10 @@ import { useRouter,useRoute } from 'vue-router';
     const zdykg : any = ref(false);
     const zdy : any = ref(null);
     const lxOptions : any = ref([]);
-    const loading = ref(false);
+    const showjkmsg = ref(false);
+    const jktext = ref("");
+    const yzcsvisibel = ref(false);
+    const yzcstext = ref("");
     const bqOptions = [{
 		value: "01",
 		label: "家庭"
@@ -73,6 +81,11 @@ import { useRouter,useRoute } from 'vue-router';
         zjlxValue.value = val[0];
     }
 
+    const yzcsConfirm = () => {
+    let params = "gt4://taxapp/home/open"
+    SMGNativeJS.commonuseTypes.nativeRouter(params,(type:any, result:any, error:any) => {})
+  }
+
     const save = () => {
         if (bqValue.value !== '04') {
 	    	var bqmc = bq.value;
@@ -80,43 +93,49 @@ import { useRouter,useRoute } from 'vue-router';
 	    	var bqmc = zdy.value;
 	    }
         if(!name.value){
-            Toast("请输入姓名");
+            jktext.value = "请输入姓名";
+            showjkmsg.value = true;
             return
         }
         if(!zjhm.value){
-            Toast("请输入证件号码");
+             jktext.value = "请输入证件号码";
+            showjkmsg.value = true;
             return
         }
         if(!zjlxValue.value){
-            Toast("请选择证件类型");
+            jktext.value = "请选择证件类型";
+            showjkmsg.value = true;
             return
         }
         
         if(!bqValue.value){
-            Toast("请选择标签");
+            jktext.value = "请选择标签";
+            showjkmsg.value = true;
             return
         }
         if(bqValue.value === '04' && !bqmc){
-            Toast("请输入自定义名称");
+            jktext.value = "请输入自定义名称";
+            showjkmsg.value = true;
             return
         }
         if(bqValue.value === '04' && (bqmc == '家庭' || bqmc == '其它' || bqmc == '自定义')){
-            Toast("自定义名称不可为默认标签,请选择其他名称");
+            jktext.value = "自定义名称不可为默认标签,请选择其他名称";
+            showjkmsg.value = true;
             return
         }
         if(zjlxValue.value == '201'){
             let reg = /^\d{6}(18|19|20)?\d{2}(0[1-9]|1[012])(0[1-9]|[12]\d|3[01])\d{3}(\d|[xX])$/;
 		    if (!reg.test(zjhm.value)) {
-		    	Toast("身份证格式错误");
+          jktext.value = "身份证格式错误";
+            showjkmsg.value = true;
 		    	return
 		    }
         }
-        loading.value = true;
         let obj = {
         "bdjzjlxDm": zjlxValue.value,
 		    "bdjzjhm": zjhm.value,
 		    "bdjxm": name.value,
-		    "xzlx": propData,
+		    "xzlx": propData.xzlx,
 		    "gxbq": bqValue.value,
 		    "gxmc": bqmc,
         }
@@ -127,13 +146,17 @@ import { useRouter,useRoute } from 'vue-router';
           a:"138589469db65ee29e1acb7a8c43087f"
         }  
          httpRequest.post('',dataval).then((res)=>{
-          loading.value = false;
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
              router.back();
-          }else{
-            Toast(resData.head.rtn_msg.message);
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            jktext.value = resData.head.rtn_msg.message;
+            showjkmsg.value = true;
           }
         })
     }
@@ -159,7 +182,7 @@ import { useRouter,useRoute } from 'vue-router';
           <t-input v-model="zjhm" borderless placeholder="请输入证件号码"></t-input>
         </t-form-item>
         <t-form-item label="标签" arrow name="bq" @click="visible = true">
-          <t-input v-model="bq" borderless placeholder="请选择标签类型"></t-input>
+          <t-input v-model="bq" borderless placeholder="请选择标签类型" readonly></t-input>
           <t-popup v-model="visible" placement="bottom">
             <t-picker
               v-model="bqData"
@@ -175,7 +198,7 @@ import { useRouter,useRoute } from 'vue-router';
           <t-input v-model="zdy" borderless placeholder="请输入自定义名称"></t-input>
         </t-form-item>
         <t-form-item label="证件类型" arrow name="zjlx" @click="lxvisible = true">
-          <t-input v-model="zjlx" borderless placeholder="请选择标签类型"></t-input>
+          <t-input v-model="zjlx" borderless placeholder="请选择证件类型" readonly></t-input>
           <t-popup v-model="lxvisible" placement="bottom">
             <t-picker
               v-model="lxData"
@@ -188,7 +211,21 @@ import { useRouter,useRoute } from 'vue-router';
           </t-popup>
         </t-form-item>
     </t-form>
-    <t-loading text="加载中" :loading="loading" layout="vertical" />
+    <t-dialog
+      v-model:visible="showjkmsg"
+      :content="jktext"
+      confirm-btn="确定"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="yzcsvisibel"
+      :content="yzcstext"
+      confirm-btn="确定"
+      @confirm="yzcsConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
     <div class="row">
       <t-button size="large" theme="primary" block @click="save">保存</t-button>
     </div>

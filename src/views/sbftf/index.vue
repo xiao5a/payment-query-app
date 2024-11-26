@@ -16,10 +16,10 @@ import { useRouter } from 'vue-router';
         }
         router.push({ name: 'tfxxcx' ,  params: {data : JSON.stringify(obj)} });
     }else if(id == 'lh'){
-      let obj = {
+       let obj = {
             type:'lh'
         }
-        router.push({ name: 'cxdjxx' ,  params: {data : JSON.stringify(obj)} });
+      router.push({ name: 'lhjycfjf' ,  params: {data : JSON.stringify(obj)} });
     }
   } 
 </script>
@@ -28,13 +28,13 @@ import { useRouter } from 'vue-router';
   <div>
     <t-list >
       <t-cell align="middle" arrow @click="next('yb')">
-        <span class="cell">城乡居民医疗社保费退费</span>
+        <div class="cell"><img src="../../assets/yltf.png" alt=""><span>城乡居民医疗社保费退费</span></div>
       </t-cell>
       <t-cell align="middle" arrow @click="next('yl')">
-        <span class="cell">城乡居民养老社保费退费</span>
+        <div class="cell"><img src="../../assets/ybtf.png" alt=""><span>城乡居民养老社保费退费</span></div>
       </t-cell>
       <t-cell align="middle" arrow @click="next('lh')">
-        <span class="cell">灵活就业社保费退费</span>
+        <div class="cell"><img src="../../assets/lhtf.png" alt=""><span>灵活就业社保费退费</span></div>
       </t-cell>
     </t-list>
   </div>
@@ -43,5 +43,15 @@ import { useRouter } from 'vue-router';
 <style scoped>
   .row{
     margin-top: 20px;
+  }
+  .cell{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .cell img{
+    width: 3rem;
+    height: 3rem;
+    margin-right: 1rem;
   }
 </style>

@@ -1,7 +1,4 @@
 <template>
-  <div class="lxTitle">
-    <b></b>基本信息
-  </div>
   <t-form
     ref="form"
     reset-type="empty"
@@ -9,6 +6,9 @@
     label-align="top"
     scroll-to-first-error="auto"
   >
+    <div class="lxTitle">
+    <b></b>基本信息
+  </div>
     <t-form-item label="用户名" name="name">
       <t-input v-model="name" borderless readonly></t-input>
     </t-form-item>
@@ -132,6 +132,9 @@
         >
       </t-popup>
     </t-form-item>
+    <div class="row">
+      <t-button class="tbtn" size="large" theme="primary" block @click="sb">申报</t-button>
+    </div>
   </t-form>
    <t-dialog
       v-model:visible="qrvisible"
@@ -141,15 +144,26 @@
       :close-on-overlay-click="false"
     >
     </t-dialog>
-  <div class="row">
-      <t-button size="large" theme="primary" block @click="sb">申报</t-button>
-    </div>
-    <t-loading text="加载中" :loading="loading" layout="vertical" />
+    <t-dialog
+      v-model:visible="showjkmsg"
+      :content="jktext"
+      confirm-btn="确定"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="yzcsvisibel"
+      :content="yzcstext"
+      confirm-btn="确定"
+      @confirm="yzcsConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
 </template>
 <script lang="ts" setup>
 import { onMounted, ref, reactive } from 'vue'
 import { sm4Util  } from '../../utils/sm4.js';
-import { getReqInfo } from '../../utils/common.js'
+import { getReqInfo,getToken } from '../../utils/common.js'
 import { default as SMGNativeJS } from '../../utils/gt4native.js'
 import { Toast } from 'tdesign-mobile-vue';
 import httpRequest from '../../utils/http';
@@ -182,7 +196,6 @@ import { useRouter } from 'vue-router';
   const zsdqxvisible : any = ref(false);
   const zsdwvisible : any = ref(false);
   const ssjdxzvisible : any = ref(false);
-  const loading : any = ref(false);
   const qrvisible : any = ref(false);
   const fkssqq : any = ref(new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0') + '-' + String(new Date().getDate()).padStart(2, '0'));
   const fkssqz : any = ref(new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0') + '-' + String(new Date().getDate()).padStart(2, '0'));
@@ -195,6 +208,11 @@ import { useRouter } from 'vue-router';
   const assjdxzArr : any = ref([]);
   const ljclMsg : any = ref({});
   const msg : any = ref(null);
+  const showjkmsg = ref(false);
+  const jktext = ref("");
+  const djxh = ref(null);
+  const yzcsvisibel = ref(false);
+    const yzcstext = ref("");
   const sfdjArr = [
     {label:"是",value:"1"},
     {label:"否",value:"0"}
@@ -213,6 +231,11 @@ import { useRouter } from 'vue-router';
   const szConfirm = (value: string) => {
     szvisible.value = false;
     fkssqz.value = value;
+  }
+
+  const yzcsConfirm = () => {
+    let params = "gt4://taxapp/home/open"
+    SMGNativeJS.commonuseTypes.nativeRouter(params,(type:any, result:any, error:any) => {})
   }
 
   const zsdszConfirm = (val: string[], context: number[]) => {
@@ -240,8 +263,9 @@ import { useRouter } from 'vue-router';
 
   const choosezsqx = () => {
     if(!zsdszValue.value){
-		  			 Toast("请选择执收地市州");
-		  			 return;
+      jktext.value = "请选择执收地市州";
+      showjkmsg.value = true;
+		  	return;
 		  }
       zsdqxvisible.value = true
   }
@@ -261,11 +285,13 @@ import { useRouter } from 'vue-router';
 
   const choosezsdw = () => {
     if(!zsdszValue.value){
-		  			 Toast("请选择执收地市州");
+      jktext.value = "请选择执收地市州";
+            showjkmsg.value = true;
 		  			 return;
 		  }
     if(!zsdqxValue.value){
-		  			 Toast("请选择执收地区县");
+      jktext.value = "请选择执收地区县";
+            showjkmsg.value = true;
 		  			 return;
 		  }
       zsdwvisible.value = true
@@ -286,15 +312,18 @@ import { useRouter } from 'vue-router';
 
   const choosessjdxz = () => {
     if(!zsdszValue.value){
-		  			 Toast("请选择执收地市州");
+             jktext.value = "请选择执收地市州";
+            showjkmsg.value = true;
 		  			 return;
 		  }
     if(!zsdqxValue.value){
-		  			 Toast("请选择执收地区县");
+             jktext.value = "请选择执收地区县";
+            showjkmsg.value = true;
 		  			 return;
 		  }
     if(!zsdwValue.value){
-					 Toast("请选择执收单位");
+           jktext.value = "请选择执收单位";
+            showjkmsg.value = true;
 					 return;
 		}
       ssjdxzvisible.value = true
@@ -307,8 +336,7 @@ import { useRouter } from 'vue-router';
     }
 
   const grljinit = () => {
-    loading.value = true;
-    var data = getReqInfo("HB.SB.MDZSWJ.DZSWJ1CZ.GRLJINITWJM",{djxh:"20124200100008470956"}); 
+    var data = getReqInfo("HB.SB.MDZSWJ.DZSWJ1CZ.GRLJINITWJM",{djxh:djxh.value}); 
     const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
     const dataval = {
       json:decryptedData,
@@ -316,7 +344,6 @@ import { useRouter } from 'vue-router';
     }  
     console.log(JSON.stringify(data))
      httpRequest.post('',dataval).then((res)=>{
-      loading.value = false;
       var resData : any = res;
       console.log(resData)
       if(resData.head.rtn_msg.code == "000"){
@@ -335,8 +362,13 @@ import { useRouter } from 'vue-router';
         zsdqxArr.value = JSON.parse(JSON.stringify(resData.body.zsdqxjh.zsdqxList).replace(/xzqhszMc/g, 'label').replace(/xzqhszDm_QX/g, 'value'));
         zsdwArr.value = JSON.parse(JSON.stringify(resData.body.zsdwjh.zsdwList).replace(/zsdwmc/g, 'label').replace(/zsdwsh/g, 'value'));
         ssjdxzArr.value = JSON.parse(JSON.stringify(resData.body.ssjdxzjh.ssjdxzList).replace(/ssjdxzmc/g, 'label').replace(/ssjdxzdm/g, 'value'));
-      }else{
-        Toast(resData.head.rtn_msg.message);
+      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+        jktext.value = resData.head.rtn_msg.message;
+            showjkmsg.value = true;
       }
     })
   }
@@ -346,50 +378,60 @@ import { useRouter } from 'vue-router';
 		let phonereg = /^(13[0-9]|14[01456879]|15[0-35-9]|16[2567]|17[0-8]|18[0-9]|19[0-35-9])\d{8}$/;
     if(sfdjValue == "1"){
       if(!bdjname.value){
-				Toast("请输入被代缴人姓名");
+        jktext.value = "请输入被代缴人姓名";
+            showjkmsg.value = true;
 				return;
 			}
 			if(!bdjzjhm.value){
-				Toast("请输入被代缴人证件号码");
+        jktext.value = "请输入被代缴人证件号码";
+            showjkmsg.value = true;
 				return;
 			}
       var result = reg.test(bdjzjhm.value);
 			var phoneresult = phonereg.test(bdjlxfs.value);
       if(result == false){
-				Toast("身份证号格式不对，请重新输入")
+        jktext.value = "身份证号格式不对，请重新输入";
+            showjkmsg.value = true;
 				return
 			}
 			if(!bdjlxfs.value){
-				Toast("请输入被代缴人手机号码");
+         jktext.value = "请输入被代缴人手机号码";
+            showjkmsg.value = true;
 				return;
 			}
 			if(phoneresult == false){
-				Toast("手机号格式不对，请重新输入")
+        jktext.value = "手机号格式不对，请重新输入";
+            showjkmsg.value = true;
 				return
 			}
     }
     if(!jfje.value){
-		 	Toast("请输入金额");
+      jktext.value = "请输入金额";
+            showjkmsg.value = true;
 		 	return;
 		 }
 		 if(!zsdszValue.value){
-		 	Toast("请选择执收地市州");
+      jktext.value = "请选择执收地市州";
+            showjkmsg.value = true;
 		 	return;
 		 }
 		 if(!zsdqxValue.value){
-		 	Toast("请选择执收地区县");
+      jktext.value = "请选择执收地区县";
+            showjkmsg.value = true;
 		 	return;
 		 }
 		 if(!zsdwValue.value){
-		 	Toast("请选择执收单位");
+      jktext.value = "请选择执收单位";
+            showjkmsg.value = true;
 		 	return;
 		 }
 		 if(!ssjdxzValue.value){
-		 	Toast("请选择所属街道乡镇");
+      jktext.value = "请选择所属街道乡镇";
+            showjkmsg.value = true;
 		 	return;
 		 }
      var obj;
-     if(sfdjValue.value == "1"){
+     if(sfdjValue.value == "0"){
 			//自缴
 			obj = {
 				"grjcxx":{
@@ -441,7 +483,6 @@ import { useRouter } from 'vue-router';
 				    }
 			}
 		}
-    loading.value = true;
      var data = getReqInfo("HB.SB.MDZSWJ.DZSWJ1CZ.GRBCLJYZ",obj); 
       const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
     const dataval = {
@@ -450,14 +491,18 @@ import { useRouter } from 'vue-router';
     }  
     console.log(JSON.stringify(data))
      httpRequest.post('',dataval).then((res)=>{
-      loading.value = false;
       var resData = JSON.parse(sm4Util.decryptData_ECB(res));
       console.log(resData)
       if(resData.head.rtn_msg.code == "000"){
         qrvisible.value = true;
         msg.value = resData.body;
-      }else{
-        Toast(resData.head.rtn_msg.message);
+      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+        jktext.value = resData.head.rtn_msg.message;
+            showjkmsg.value = true;
       }
     })
   }
@@ -469,7 +514,23 @@ import { useRouter } from 'vue-router';
     router.push({ name:"cxljclfjk" , params: {data : JSON.stringify(obj)}})
   }
 
-  onMounted(()=>{
+  onMounted(async ()=>{
+    try {
+      let token = await getToken();
+      if(token.ok == "N"){
+        if(token.code == "999"){
+          yzcstext.value = token.msg;
+          yzcsvisibel.value = true;
+        }else{
+          jktext.value = token.msg;
+          showjkmsg.value = true;
+        }
+      }else{
+        djxh.value = token.djxh;
+      }
+    } catch (error) {
+      console.error('获取 token 出错：', error);
+    }
     grljinit()
   })
 
@@ -506,5 +567,13 @@ import { useRouter } from 'vue-router';
 }
 .t-form .t-form__item{
   padding: 8px 16px;
+}
+.row{
+  display: flex;
+  justify-content: center;
+  padding: 10px 0;
+}
+.tbtn{
+  width: 90%;
 }
 </style>

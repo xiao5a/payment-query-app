@@ -9,7 +9,6 @@ import { useRouter,useRoute } from 'vue-router';
 
     //养老退费进度
     const queryYltfjd = () => {
-        loading.value = true;
         var data = getReqInfo("HB.TF.MDZSWJ.DZSWJ1CZ.GRSBFTFLISHICX",{"page_req": {"current_page": 1,"page_size": 99}}); 
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
@@ -17,20 +16,23 @@ import { useRouter,useRoute } from 'vue-router';
           a:"138589469db65ee29e1acb7a8c43087f"
         } 
         httpRequest.post('',dataval).then((res)=>{
-          loading.value = false;
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
             cxList.value = resData.body.page_info.items;
-          }else{
-            Toast(resData.head.rtn_msg.message);
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            jktext.value = resData.head.rtn_msg.message;
+              showjkmsg.value = true;
           }
         })
     }
 
     //医保退费进度
     const queryYbtfjd = () => {
-        loading.value = true;
         var data = getReqInfo("HB.QT.MDZSWJ.DZSWJ1CZ.GETCXJMTFSQINFO",{"cxjmSbtfxx": {"zsxm": "10212","grsbbm":propData.djxx.cxjmsbbm}}); 
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
@@ -38,20 +40,27 @@ import { useRouter,useRoute } from 'vue-router';
           a:"138589469db65ee29e1acb7a8c43087f"
         } 
         httpRequest.post('',dataval).then((res)=>{
-          loading.value = false;
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
             cxList.value = resData.body.cxjmSbtfxxList;
-          }else{
-            Toast(resData.head.rtn_msg.message);
+            if(resData.body.cxjmSbtfxxList.length == 0){
+              jktext.value = "暂无退费数据";
+              showjkmsg.value = true;
+            }
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            jktext.value = resData.head.rtn_msg.message;
+              showjkmsg.value = true;
           }
         })
     }
 
     //灵活退费进度
     const queryLhtfjd = () => {
-         loading.value = true;
         var data = getReqInfo("HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHTFJDXX",{"page_req": {"current_page":1,"page_size": 99},"type":"1","grsbbm":propData.djxx.dwsbbm}); 
         console.log(JSON.stringify(data))
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
@@ -60,22 +69,38 @@ import { useRouter,useRoute } from 'vue-router';
           a:"138589469db65ee29e1acb7a8c43087f"
         } 
         httpRequest.post('',dataval).then((res)=>{
-          loading.value = false;
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
             cxList.value = resData.body.cxjmSbtfxxList;
-          }else{
-            Toast(resData.head.rtn_msg.message);
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            jktext.value = resData.head.rtn_msg.message;
+              showjkmsg.value = true;
           }
         })
     }
 
+    const onConfirm = () => {
+      router.back();
+    }
+
+    const yzcsConfirm = () => {
+    let params = "gt4://taxapp/home/open"
+    SMGNativeJS.commonuseTypes.nativeRouter(params,(type:any, result:any, error:any) => {})
+  }
+
     const router = useRouter();
     const cxList : any = ref([]);
-    const loading = ref(false);
     const route = useRoute();
     const propData = JSON.parse(route.params.data);
+    const showjkmsg = ref(false);
+    const jktext = ref("");
+    const yzcsvisibel = ref(false);
+    const yzcstext = ref("");
 
   onMounted(()=>{
     if(propData.type == "yl"){
@@ -138,7 +163,22 @@ import { useRouter,useRoute } from 'vue-router';
 	  	</div>
 	  </div>
     </t-list>
-    <t-loading text="加载中" :loading="loading" layout="vertical" />
+    <t-dialog
+      v-model:visible="showjkmsg"
+      :content="jktext"
+      confirm-btn="确定"
+      @confirm="onConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="yzcsvisibel"
+      :content="yzcstext"
+      confirm-btn="确定"
+      @confirm="yzcsConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
   </div>
 </template>
 
@@ -156,10 +196,19 @@ import { useRouter,useRoute } from 'vue-router';
   .tbtn{
     width: 45%;
   }
+  .newDiv{
+    padding: 10px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
   .newcenter{
+    width: 90%;
+    background-color: #fff;
   	padding:10px;
     margin-bottom: 8px;
-  	border: 1px solid #999;
+  	/* border: 1px solid #999; */
+    box-shadow: 2px 2px 5px 3px #eee;
   	border-top-right-radius:8px ;
   	border-top-left-radius:8px ;
   	border-bottom-right-radius:8px ;

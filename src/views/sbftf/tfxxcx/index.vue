@@ -8,7 +8,6 @@ import httpRequest from '../../../utils/http';
 import { useRouter,useRoute } from 'vue-router';
 
     const getZsxmlist = () => {
-        loading.value = true;
         var data = getReqInfo("HB.TF.MDZSWJ.DZSWJ1CZ.GRSBFTFCSH",{'csdm':"SBFTF_ZSXMCSH"}); 
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
@@ -16,14 +15,18 @@ import { useRouter,useRoute } from 'vue-router';
           a:"138589469db65ee29e1acb7a8c43087f"
         }  
         httpRequest.post('',dataval).then((res)=>{
-          loading.value = false;
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
             cxztArr.value = resData.body.rscldmList;
             tfxz.value = resData.body.zsxmList[0].label;
-          }else{
-            Toast(resData.head.rtn_msg.message);
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            jktext.value = resData.head.rtn_msg.message;
+              showjkmsg.value = true;
           }
         })
     }
@@ -107,7 +110,15 @@ import { useRouter,useRoute } from 'vue-router';
     const jfndArr : any = ref([]);
     const cxztArr : any = ref([]);
     const visible : any = ref(false);
-    const loading = ref(false);
+    const showjkmsg = ref(false);
+    const jktext = ref("");
+    const yzcsvisibel = ref(false);
+    const yzcstext = ref("");
+
+    const yzcsConfirm = () => {
+    let params = "gt4://taxapp/home/open"
+    SMGNativeJS.commonuseTypes.nativeRouter(params,(type:any, result:any, error:any) => {})
+  }
 
     const cxztConfirm = (val: string[], context: number[]) => {
         visible.value = false;
@@ -135,9 +146,18 @@ import { useRouter,useRoute } from 'vue-router';
     if(propData.type == 'yl'){
         try {
           let token = await getToken();
-          xm.value = token.fullName;
-          zjhm.value = token.idCard;
-          // 这里可以使用 dlinfo 的值
+          if(token.ok == "N"){
+            if(token.code == "999"){
+              yzcstext.value = token.msg;
+              yzcsvisibel.value = true;
+            }else{
+              jktext.value = token.msg;
+              showjkmsg.value = true;
+            }
+          }else{
+            xm.value = token.nsrmc;
+            zjhm.value = token.nsrsbh;
+          }
         } catch (error) {
           console.error('获取 token 出错：', error);
         }
@@ -159,9 +179,6 @@ import { useRouter,useRoute } from 'vue-router';
 
 <template>
   <div>
-    <div class="lxTitle">
-        <b></b>社保费退费人员信息
-      </div>
     <t-form
       ref="form"
       reset-type="empty"
@@ -169,6 +186,9 @@ import { useRouter,useRoute } from 'vue-router';
       label-align="top"
       scroll-to-first-error="auto"
     >
+        <div class="lxTitle">
+        <b></b>社保费退费人员信息
+      </div>
         <t-form-item label="姓名" name="xm">
           <t-input v-model="xm" borderless readonly></t-input>
         </t-form-item>
@@ -243,7 +263,21 @@ import { useRouter,useRoute } from 'vue-router';
           <t-button class="tbtn" theme="primary" type="submit" size="large" @click="tfjd">已退费进度查询</t-button>
         </div>
     </t-form>
-    <t-loading text="加载中" :loading="loading" layout="vertical" />
+    <t-dialog
+      v-model:visible="showjkmsg"
+      :content="jktext"
+      confirm-btn="确定"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="yzcsvisibel"
+      :content="yzcstext"
+      confirm-btn="确定"
+      @confirm="yzcsConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
   </div>
 </template>
 

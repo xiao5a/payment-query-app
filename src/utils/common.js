@@ -1,6 +1,7 @@
 import { sm4Util  } from './sm4.js';
 import httpRequest from '../utils/http';
-import { Toast } from 'tdesign-mobile-vue';
+import {Toast} from 'tdesign-mobile-vue';
+
 function getuuid(len, radix) {
     if (len == null) {
         len = 32;
@@ -126,7 +127,6 @@ export const getToken = async () => {
     // return {aassaas:"211212",hahhaa:"saasasas"}
   var accessToken = getAccessTokenFromCookie();
    var data = getReqInfo("HB.QT.TYSFGL.DZSWJKX.CSHCHECK",{"access_token":accessToken});
-//    alert(JSON.stringify(data))
    const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
   const dataval = {
@@ -136,9 +136,32 @@ export const getToken = async () => {
   const res = await httpRequest.post('', dataval);
   var resData = JSON.parse(sm4Util.decryptData_ECB(res));
   if (resData.head.rtn_msg.Code === "000") {
+    resData.body.ok = "Y";
     return resData.body;
   } else {
-    Toast(resData.head.rtn_msg.message);
-    return null;
+    let obj = {
+        ok:"N",
+        code : resData.head.rtn_msg.Code,
+        msg : resData.head.rtn_msg.Message
+    }
+    return obj;
   }
+}
+
+export const showLoading = (duration) => {
+    if (!duration) {
+        duration = 2000;
+    }
+    Toast({
+        theme: 'loading',
+        direction: 'column',
+        duration: duration,
+        message: '加载中 ... ',
+        preventScrollThrough: true,
+        showOverlay: true,
+    });
+}
+
+export const closeLoading = () => {
+    Toast.clear();
 }

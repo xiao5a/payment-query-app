@@ -35,16 +35,16 @@ import { useRouter } from 'vue-router';
     const sqqvisible : any = ref(false);
     const sqzvisible : any = ref(false);
 
-   onMounted(async ()=>{
-    try {
-      let token = await getToken();
-      nsrxm.value = token.fullName;
-        nsrsbh.value = token.idCard;
-      // 这里可以使用 dlinfo 的值
-    } catch (error) {
-      console.error('获取 token 出错：', error);
-    }
-  })
+  //  onMounted(async ()=>{
+  //   try {
+  //     let token = await getToken();
+  //     nsrxm.value = token.fullName;
+  //       nsrsbh.value = token.idCard;
+  //     // 这里可以使用 dlinfo 的值
+  //   } catch (error) {
+  //     console.error('获取 token 出错：', error);
+  //   }
+  // })
 </script>
 
 <template>

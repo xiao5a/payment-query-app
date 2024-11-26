@@ -30,7 +30,8 @@ import { useRouter,useRoute } from 'vue-router';
             if(resData.head.rtn_msg.Code == "000"){
               key.value = resData.body.yzm
             }else{
-              Toast(resData.head.rtn_msg.Message);
+              jktext.value = resData.head.rtn_msg.Message;
+              showjkmsg.value = true;
             }
           })
         }else if(propData.type == "yb"){
@@ -48,8 +49,13 @@ import { useRouter,useRoute } from 'vue-router';
             console.log(resData)
             if(resData.head.rtn_msg.Code == "000"){
               key.value = resData.body.yzm
-            }else{
-              Toast(resData.head.rtn_msg.Message);
+            }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+              jktext.value = resData.head.rtn_msg.Message;
+              showjkmsg.value = true;
             }
           })
         }
@@ -72,11 +78,13 @@ import { useRouter,useRoute } from 'vue-router';
     const gotf = () => {
       
       if(!yzm.value){
-        Toast("请输入验证码");
+        jktext.value = "请输入验证码";
+              showjkmsg.value = true;
         return;
       }
       if(yzm.value != key.value){
-        Toast("输入验证码不正确");
+        jktext.value = "输入验证码不正确";
+              showjkmsg.value = true;
         return;
       }
       if(propData.type == "lh"){
@@ -109,8 +117,13 @@ import { useRouter,useRoute } from 'vue-router';
               //退费成功
               tfvisible.value = true;
               router.go(-4)
-          }else{
-            Toast(resData.head.rtn_msg.message);
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            jktext.value = resData.head.rtn_msg.message;
+              showjkmsg.value = true;
           }
         })
       }else if(propData.type == "yb"){
@@ -148,8 +161,13 @@ import { useRouter,useRoute } from 'vue-router';
           if(resData.head.rtn_msg.Code == "000"){
               //退费成功
               tfvisible.value = true;
-          }else{
-            Toast(resData.head.rtn_msg.message);
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            jktext.value = resData.head.rtn_msg.message;
+              showjkmsg.value = true;
           }
         })
       }
@@ -158,6 +176,11 @@ import { useRouter,useRoute } from 'vue-router';
     const tfConfirm = () => {
       router.go(-4)
     }
+
+    const yzcsConfirm = () => {
+    let params = "gt4://taxapp/home/open"
+    SMGNativeJS.commonuseTypes.nativeRouter(params,(type:any, result:any, error:any) => {})
+  }
 
     const router = useRouter();
     const route = useRoute();
@@ -168,6 +191,10 @@ import { useRouter,useRoute } from 'vue-router';
     const isCountingDown = ref(false);
     const yzm = ref(null);
     const tfvisible = ref(false);
+    const showjkmsg = ref(false);
+    const jktext = ref("");
+    const yzcsvisibel = ref(false);
+    const yzcstext = ref("");
 
   onMounted(()=>{
       console.log(propData)
@@ -198,9 +225,23 @@ import { useRouter,useRoute } from 'vue-router';
       @confirm="tfConfirm"
     >
     </t-dialog>
-    <!-- <t-loading text="加载中" :loading="loading" layout="vertical" /> -->
+    <t-dialog
+      v-model:visible="showjkmsg"
+      :content="jktext"
+      confirm-btn="确定"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="yzcsvisibel"
+      :content="yzcstext"
+      confirm-btn="确定"
+      @confirm="yzcsConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
     <div class="row">
-      <t-button size="large" theme="primary" block @click="gotf">退费</t-button>
+      <t-button class="tbtn" size="large" theme="primary" block @click="gotf">退费</t-button>
     </div>
   </div>
 </template>
@@ -208,5 +249,10 @@ import { useRouter,useRoute } from 'vue-router';
 <style scoped>
   .row{
     margin-top: 20px;
+    display: flex;
+    justify-content: center;
+  }
+  .tbtn{
+    width: 90%;
   }
 </style>

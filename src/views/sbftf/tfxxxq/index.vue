@@ -21,35 +21,37 @@ import { Icon } from 'tdesign-icons-vue-next';
         if(propData.shzt){
             obj["shzt"] = propData.shzt;
         }
-        loading.value = true;
-        var data = getReqInfo("TEST.HB.TF.MDZSWJ.DZSWJ1CZ.GRSBFTFCX",obj); 
+        var data = getReqInfo("HB.TF.MDZSWJ.DZSWJ1CZ.GRSBFTFCX",obj); 
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
           a:"138589469db65ee29e1acb7a8c43087f"
         } 
         httpRequest.post('',dataval).then((res)=>{
-          loading.value = false;
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
             cxList.value = resData.body.page_info.items;
-          }else{
-            Toast(resData.head.rtn_msg.message);
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            jktext.value = resData.head.rtn_msg.message;
+              showjkmsg.value = true;
           }
         })
     }
 
     //医保退费详情
     const queryYbtfxx = () => {
-        loading.value = true;
         let obj = {
             'cxjmsbbm':propData.djxx.cxjmsbbm,
 			      'jfnd':propData.jfnd,
 			      'djxh':propData.djxx.djxh,
 			      'zsxm':"10212"
         }
-        var data = getReqInfo("TEST.HB.QT.MDZSWJ.DZSWJ1CZ.GETCXJMTFINFO",obj); 
+        var data = getReqInfo("HB.QT.MDZSWJ.DZSWJ1CZ.GETCXJMTFINFO",obj); 
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
@@ -57,17 +59,22 @@ import { Icon } from 'tdesign-icons-vue-next';
         } 
         console.log(JSON.stringify(data))
         httpRequest.post('',dataval).then((res)=>{
-          loading.value = false;
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
             if(resData.body.cxjmSbtfxxList.length>0){
                 cxList.value = resData.body.cxjmSbtfxxList;
 			}else{
-				Toast("未查询到可退费信息");
+        jktext.value = "未查询到可退费信息";
+              showjkmsg.value = true;
 			}
-          }else{
-            Toast(resData.head.rtn_msg.message);
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            jktext.value = resData.head.rtn_msg.message;
+              showjkmsg.value = true;
           }
         })
     }
@@ -85,8 +92,7 @@ import { Icon } from 'tdesign-icons-vue-next';
 			    	"current_page":1
 			    }
         }
-         loading.value = true;
-        var data = getReqInfo("TEST.HB.CX.MDZSWJ.DZSWJ1CZ.GETKTFXX",obj); 
+        var data = getReqInfo("HB.CX.MDZSWJ.DZSWJ1CZ.GETKTFXX",obj); 
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
@@ -94,7 +100,6 @@ import { Icon } from 'tdesign-icons-vue-next';
         } 
         console.log(JSON.stringify(data))
         httpRequest.post('',dataval).then((res)=>{
-          loading.value = false;
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
@@ -104,10 +109,16 @@ import { Icon } from 'tdesign-icons-vue-next';
 				})
                 cxList.value = resData.body.page_info.items;
 			}else{
-				Toast("未查询到可退费信息");
+        jktext.value = "未查询到可退费信息";
+              showjkmsg.value = true;
 			}
-          }else{
-            Toast(resData.head.rtn_msg.message);
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            jktext.value = resData.head.rtn_msg.message;
+              showjkmsg.value = true;
           }
         })
     }
@@ -124,7 +135,8 @@ import { Icon } from 'tdesign-icons-vue-next';
     const lhsure = () => {
       console.log(value.value)
       if(value.value.length < 1){
-        Toast("请选择一条可退费信息");
+        jktext.value = "请选择一条可退费信息";
+              showjkmsg.value = true;
         return;
       }
       let arr = value.value.map((item) => cxList.value[item.idx]);
@@ -157,12 +169,24 @@ import { Icon } from 'tdesign-icons-vue-next';
       return false;
     }
 
+    const onConfirm = () => {
+      router.back();
+    }
+
+    const yzcsConfirm = () => {
+    let params = "gt4://taxapp/home/open"
+    SMGNativeJS.commonuseTypes.nativeRouter(params,(type:any, result:any, error:any) => {})
+  }
+
     const router = useRouter();
     const cxList : any = ref([]);
-    const loading = ref(false);
     const route = useRoute();
     const propData = JSON.parse(route.params.data);
     const value : any = ref([]);
+    const showjkmsg = ref(false);
+    const jktext = ref("");
+    const yzcsvisibel = ref(false);
+    const yzcstext = ref("");
 
   onMounted(()=>{
     if(propData.type == "yl"){
@@ -254,10 +278,25 @@ import { Icon } from 'tdesign-icons-vue-next';
         </div>
       </t-checkbox-group>
     </t-list>
-    <div class="tonext" v-show="propData.type == 'lh'">
+    <div class="tonext" v-show="propData.type == 'lh' && cxList.length > 0">
          <t-button class="nextbtn" size="large" theme="primary" block @click="lhsure">退费</t-button>
       </div>
-    <t-loading text="加载中" :loading="loading" layout="vertical" />
+      <t-dialog
+      v-model:visible="showjkmsg"
+      :content="jktext"
+      confirm-btn="确定"
+      @confirm="onConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="yzcsvisibel"
+      :content="yzcstext"
+      confirm-btn="确定"
+      @confirm="yzcsConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
   </div>
 </template>
 
@@ -266,10 +305,19 @@ import { Icon } from 'tdesign-icons-vue-next';
     margin-top: 20px;
   }
 
+  .newDiv{
+    padding: 10px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
   .newcenter{
+    width: 90%;
+    background-color: #fff;
   	padding:10px;
     margin-bottom: 8px;
-  	border: 1px solid #999;
+  	/* border: 1px solid #999; */
+    box-shadow: 2px 2px 5px 3px #eee;
   	border-top-right-radius:8px ;
   	border-top-left-radius:8px ;
   	border-bottom-right-radius:8px ;

@@ -61,7 +61,7 @@ const routes: RouteRecordRaw[] = [
     },
     //新增代缴人
     {
-        path: '/hbsw/hbsb/adddjr',
+        path: '/hbsw/hbsb/adddjr/:data',
         name: 'adddjr',
         component: () => import('../views/sbfdj/add/index.vue')
     },
@@ -106,6 +106,12 @@ const routes: RouteRecordRaw[] = [
         path: '/hbsw/hbsb/cxdjxx/:data',
         name: 'cxdjxx',
         component: () => import('../views/sbftf/cxdjxx/index.vue')
+    },
+    //灵活重复退费
+    {
+        path: '/hbsw/hbsb/lhjycfjf/:data',
+        name: 'lhjycfjf',
+        component: () => import('../views/sbftf/lhjycfjf/index.vue')
     },
     //退费进度
     {
@@ -176,10 +182,63 @@ const routes: RouteRecordRaw[] = [
         name: 'yybs',
         component: () => import('../views/yybs/index.vue')
     },
+    //选择预约办税
+    {
+        path: '/hbsw/hbsb/yybss',
+        name: 'yybss',
+        component: () => import('../views/yybs/yybs/index.vue')
+    },
+    //选择业务类型
+    {
+        path: '/hbsw/hbsb/xzywlx/:data',
+        name: 'xzywlx',
+        component: () => import('../views/yybs/xzywlx/index.vue')
+    },
+    //选择预约时间
+    {
+        path: '/hbsw/hbsb/xzyysj/:data',
+        name: 'xzyysj',
+        component: () => import('../views/yybs/xzyysj/index.vue')
+    },
+    //预约提交
+    {
+        path: '/hbsw/hbsb/yytj/:data',
+        name: 'yytj',
+        component: () => import('../views/yybs/yytj/index.vue')
+    },
+    //预约成功
+    {
+        path: '/hbsw/hbsb/yytj/success/:data',
+        name: 'success',
+        component: () => import('../views/yybs/yytj/success/index.vue')
+    },
+    //我的预约
+    {
+        path: '/hbsw/hbsb/wdyy',
+        name: 'wdyy',
+        component: () => import('../views/yybs/wdyy/index.vue')
+    },
+    {
+        path: '/hbsw/hbsb/detail/:data',
+        name: 'detail',
+        component: () => import('../views/yybs/wdyy/detail/index.vue')
+    },
+    //一键预约
+    {
+        path: '/hbsw/hbsb/yjyy',
+        name: 'yjyy',
+        component: () => import('../views/yybs/yjyy/index.vue')
+    },
     {
         path: '/hbsw/hbsb/picture/:data',
         name: 'picture',
         component: () => import('../views/picture/index.vue')
+    },
+    //支付成功
+    {
+        path: '/hbsw/hbsb/zfcg/:data',
+        name: 'zfcg',
+        component: () => import('../views/zfcg/index.vue')
     },
     {
         path: '/hbsw/hbsb/ckzhbg',

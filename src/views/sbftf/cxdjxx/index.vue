@@ -9,64 +9,73 @@ import { useRouter,useRoute } from 'vue-router';
 
     //医保退费进度
     const getYbdjxx = () => {
-        loading.value = true;
         let obj = {
-            // 'zjhm':token.value.idCard,
-			      // 'xm':token.value.fullName,
-			      // 'zjlx':token.value.cardType,
-			      // 'djxh':token.value.djxh,
-            'zjhm':"420104199603242413",
-			      'xm':"刘胜",
-			      'zjlx':"201",
-			      'djxh':"420104199603242413",
-			      'zsxm':"10212"
+            'zjhm':token.value.nsrsbh,
+			      'xm':token.value.nsrmc,
+			      'zjlx':token.value.sfzjlx,
+			      'djxh':token.value.djxh,
+            'zsxm':"10212"
         }
-        var data = getReqInfo("TEST.HB.QT.MDZSWJ.DZSWJ1CZ.GETCXJMINFO",obj); 
+        var data = getReqInfo("HB.QT.MDZSWJ.DZSWJ1CZ.GETCXJMINFO",obj); 
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
           a:"138589469db65ee29e1acb7a8c43087f"
         } 
         httpRequest.post('',dataval).then((res)=>{
-          loading.value = false;
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
             if(resData.body.cbdjxxList.length > 0){
                 cxList.value = resData.body.cbdjxxList;
             }else{
-                Toast("未查询到登记信息");
+                jktext.value = "未查询到登记信息";
+              showjkmsg.value = true;
             }
-          }else{
-            Toast(resData.head.rtn_msg.message);
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            jktext.value = resData.head.rtn_msg.message;
+              showjkmsg.value = true;
           }
         })
     }
 
     //灵活退费进度
     const getLhdjxx = () => {
-         loading.value = true;
-        var data = getReqInfo("TEST.HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHTFCSH",{"type":"1"}); 
+        var data = getReqInfo("HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHTFCSH",{"type":"1"}); 
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
           a:"138589469db65ee29e1acb7a8c43087f"
         } 
         httpRequest.post('',dataval).then((res)=>{
-          loading.value = false;
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
             if(resData.body.qyJgbLhTfCshBeans.length > 0){
                 cxList.value = resData.body.qyJgbLhTfCshBeans;
             }else{
-                Toast("未查询到登记信息");
+                jktext.value = "未查询到登记信息";
+              showjkmsg.value = true;
             }
-          }else{
-            Toast(resData.head.rtn_msg.message);
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            jktext.value = resData.head.rtn_msg.message;
+              showjkmsg.value = true;
           }
         })
     }
+
+    const yzcsConfirm = () => {
+    let params = "gt4://taxapp/home/open"
+    SMGNativeJS.commonuseTypes.nativeRouter(params,(type:any, result:any, error:any) => {})
+  }
 
     const sure = (item : any) => {
         let obj = {
@@ -78,14 +87,26 @@ import { useRouter,useRoute } from 'vue-router';
 
     const router = useRouter();
     const cxList : any = ref([]);
-    const loading = ref(false);
     const route = useRoute();
     const propData = JSON.parse(route.params.data);
     const token : any = ref({});
+    const showjkmsg = ref(false);
+    const jktext = ref("");
+    const yzcsvisibel = ref(false);
+    const yzcstext = ref("");
 
   onMounted(async ()=>{
     try {
-      token.value = await getToken();
+      token.value =  await getToken();
+      if(token.ok == "N"){
+        if(token.code == "999"){
+          yzcstext.value = token.msg;
+          yzcsvisibel.value = true;
+        }else{
+          jktext.value = token.msg;
+          showjkmsg.value = true;
+        }
+      }
       // 这里可以使用 dlinfo 的值
     } catch (error) {
       console.error('获取 token 出错：', error);
@@ -128,7 +149,21 @@ import { useRouter,useRoute } from 'vue-router';
 	  	</div>
 	  </div>
     </t-list>
-    <t-loading text="加载中" :loading="loading" layout="vertical" />
+    <t-dialog
+      v-model:visible="showjkmsg"
+      :content="jktext"
+      confirm-btn="确定"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="yzcsvisibel"
+      :content="yzcstext"
+      confirm-btn="确定"
+      @confirm="yzcsConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
   </div>
 </template>
 
@@ -146,10 +181,19 @@ import { useRouter,useRoute } from 'vue-router';
   .tbtn{
     width: 45%;
   }
+  .newDiv{
+    padding: 10px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
   .newcenter{
+    width: 90%;
+    background-color: #fff;
   	padding:10px;
     margin-bottom: 8px;
-  	border: 1px solid #999;
+  	/* border: 1px solid #999; */
+    box-shadow: 2px 2px 5px 3px #eee;
   	border-top-right-radius:8px ;
   	border-top-left-radius:8px ;
   	border-bottom-right-radius:8px ;

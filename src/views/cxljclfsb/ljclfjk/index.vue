@@ -22,10 +22,10 @@
     </t-form-item>
     <div class="button-group">
       <t-button theme="primary" type="submit" size="large" @click="zf">作废</t-button>
-      <t-button theme="default" variant="base" type="reset" size="large" @click="jk">缴款</t-button>
+      <t-button theme="primary" type="reset" size="large" @click="jk">缴款</t-button>
     </div>
   </t-form>
-  <div>
+  <div class="wxts">
     温馨提示：1.缴款成功后点击返回，开具《中央非税收入统一票据》。2.如果24小时之内未缴款，则自动作废。3.您也可以登录湖北省电子税务局PC端，打印《中央非税收入统一票据》。
   </div>
   <t-dialog
@@ -47,7 +47,6 @@
       :close-on-overlay-click="false"
     >
     </t-dialog>
-    <t-loading text="加载中" :loading="loading" layout="vertical" />
     <t-popup v-model="zfvisible" :placement="currentPlacement" destroy-on-close>
       <div class="header">
         请选择付款方式
@@ -56,24 +55,49 @@
         <t-radio-group v-model="radio" class="theme-card">
             <div class="bodyli">
               <t-radio name="jffs" value="dsfunion" icon="dot">
+                <img class="img" src="../../../assets/ysf.png" alt="">
                 <span class="zffs">云闪付</span>
 				    	  <span class="rkfs">快捷支付</span>
               </t-radio>
             </div>
             <div class="bodyli">
               <t-radio name="jffs" value="dsfali" icon="dot">
+                <img class="img" src="../../../assets/ali.png" alt="">
                 <span class="zffs">支付宝</span>
 				    	  <span class="rkfs">直达国库</span>
               </t-radio>
             </div>
             <div class="bodyli">
               <t-radio name="jffs" value="dsfwx" icon="dot">
+                <img class="img" src="../../../assets/wx.png" alt="">
                 <span class="zffs">微信</span>
 				    	  <span class="rkfs">直达国库</span>
               </t-radio>
             </div>
         </t-radio-group>
       </div>
+      <t-dialog
+      v-model:visible="showjkmsg"
+      :content="jktext"
+      confirm-btn="确定"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="zffhvisibel"
+      :content="zftext"
+      confirm-btn="确定"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+     <t-dialog
+      v-model:visible="yzcsvisibel"
+      :content="yzcstext"
+      confirm-btn="确定"
+      @confirm="yzcsConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
       <div class="button-group">
         <t-button class="tbtn" theme="primary" type="submit" size="large" @click="gotoJk">确认缴款</t-button>
       </div>
@@ -97,14 +121,19 @@ const qvisible : any = ref(false);
 const zvisible : any = ref(false);
 const zfvisible : any = ref(false);
 const zuofvisible : any = ref(false);
+const zffhvisibel : any = ref(false)
 const pubvisible : any = ref(false);
 const cyvisible : any = ref(false);
-const loading : any = ref(false);
 const currentPlacement = ref('bottom');
 const cxList : any = ref([]);
 const radio : any = ref("dsfunion");
 const grljclfjk : any = ref(null);
 const msg : any = ref("");
+const showjkmsg : any = ref(false);
+    const jktext = ref("");
+    const zftext = ref("");
+const yzcsvisibel = ref(false);
+    const yzcstext = ref("");
 
 const getXX = (numb) => {
   let obj = {
@@ -114,7 +143,6 @@ const getXX = (numb) => {
 			sbsjq:ssqq.value,
 			sbsjz:ssqz.value
   }
-  loading.value = true;
   var data = getReqInfo("HB.SB.MDZSWJ.DZSWJ1CZ.GRLJJKCX",obj); 
    const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
@@ -122,7 +150,6 @@ const getXX = (numb) => {
           a:"138589469db65ee29e1acb7a8c43087f"
         }  
          httpRequest.post('',dataval).then((res)=>{
-          loading.value = false;
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
@@ -140,8 +167,13 @@ const getXX = (numb) => {
               }
               // pageSize.value++
             }
-          }else{
-            Toast(resData.head.rtn_msg.message);
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            jktext.value = resData.head.rtn_msg.message;
+            showjkmsg.value = true;
           }
         })
 }
@@ -154,7 +186,13 @@ const sure = () => {
   router.back()
 }
 
+const yzcsConfirm = () => {
+    let params = "gt4://taxapp/home/open"
+    SMGNativeJS.commonuseTypes.nativeRouter(params,(type:any, result:any, error:any) => {})
+  }
+
 const gotoJk = () => {
+  zfvisible.value = false;
   let obj = {
 						"djxh":propData.msg.djxh,
 		        "pzxh":propData.msg.pzxh,
@@ -163,7 +201,6 @@ const gotoJk = () => {
           // if(radio.value == "dsfwx"){
           //   obj["jkfs"] = "dsfunion"
           // }
-          loading.value = true;
   var data = getReqInfo("HB.JK.MDZSWJ.DZSWJ1CZ.PAYPARAMFORZJ",obj); 
   console.log(JSON.stringify(data))
   const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
@@ -172,7 +209,6 @@ const gotoJk = () => {
           a:"138589469db65ee29e1acb7a8c43087f"
         }  
          httpRequest.post('',dataval).then((res)=>{
-          loading.value = false;
           console.log(res)
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
@@ -184,13 +220,18 @@ const gotoJk = () => {
               };
               SMGNativeJS.commonuseTypes.openApp(params, (type, result, error) => {});
             }else if(radio.value == "dsfwx"){
-              let routPath = "gt4://taxapp/share/wxsdk/openMini"; //APP拉起微信小程序路由
-              let data = {
-                   userName: "gh_8495e258ddff",//固定值，政务缴费助手小程序id
-                   path: "pages/index/index?code=" + resData.body.taxML.taxinfo, //code值需进行uriencode处理
-                   miniProgramType: 0 //小程序类型 
-              }
-              SMGNativeJS.commonuseTypes.nativeRouter(routPath,data,(type,result,error)=>{})
+              // let routPath = "gt4://taxapp/share/wxsdk/openMini"; //APP拉起微信小程序路由
+              // let data = {
+              //      userName: "gh_8495e258ddff",//固定值，政务缴费助手小程序id
+              //      path: "pages/index/index?code=" + resData.body.taxML.taxinfo, //code值需进行uriencode处理
+              //      miniProgramType: 0 //小程序类型 
+              // }
+              // SMGNativeJS.commonuseTypes.nativeRouter(routPath,data,(type,result,error)=>{})
+              const params = {
+                PackageScheme: '',
+                APPURL: resData.body.taxML.taxinfo
+                };
+              SMGNativeJS.commonuseTypes.openApp(params, (type, result, error) => {});
             }else if(radio.value == "dsfunion"){
               const routePath = 'gt4://taxapp/pay/uppay';
             	const data = {
@@ -200,8 +241,13 @@ const gotoJk = () => {
                      // 返回状态 result:  success-成功 fail-失败 cancel-取消
                 });
             }
-          }else{
-            Toast(resData.head.rtn_msg.message);
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            jktext.value = resData.head.rtn_msg.message;
+            showjkmsg.value = true;
           }
         })
 }
@@ -216,7 +262,6 @@ const zuofConfirm = () => {
 		"yzpzxh":propData.msg.pzxh,
 		"tab":"T_SB_FSLJCLF"
   }
-  loading.value = true;
   var data = getReqInfo("HB.SB.BASE.DZSWJ1CZ.SBZF",obj); 
   const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
@@ -224,15 +269,19 @@ const zuofConfirm = () => {
           a:"138589469db65ee29e1acb7a8c43087f"
         }  
          httpRequest.post('',dataval).then((res)=>{
-          loading.value = false;
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
-          console.log(resData)
+          console.log(JSON.stringify(resData.head.rtn_msg))
           if(resData.head.rtn_msg.code == "000"){
-            msg.value = resData.body.message;
+            msg.value = resData.body.tsxx;
             pubvisible.value = true;
-            router.back();
-          }else{
-            Toast(resData.head.rtn_msg.message);
+            // router.back();
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+           zftext.value = resData.head.rtn_msg.message;
+            zffhvisibel.value = true;
           }
         })
 } 
@@ -246,10 +295,6 @@ const qonConfirm = (value: string) => {
   qvisible.value = false;
   ssqq.value = value;
 }
-
- onMounted(()=>{
-    console.log(propData)
-  })
 
 </script>
 
@@ -318,5 +363,12 @@ const qonConfirm = (value: string) => {
   }
   .zffs{
     padding: 0 10px;
+  }
+  .wxts{
+    padding: 10px;
+  }
+  .img{
+    widows: 1.5rem;
+    height: 1.5rem;
   }
 </style>

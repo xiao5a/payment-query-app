@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, reactive } from 'vue'
 import { sm4Util  } from '../../utils/sm4.js';
-import { getReqInfo } from '../../utils/common.js'
+import { getReqInfo,getToken } from '../../utils/common.js'
 import { default as SMGNativeJS } from '../../utils/gt4native.js'
 import { Toast } from 'tdesign-mobile-vue';
 import httpRequest from '../../utils/http';
@@ -26,10 +26,10 @@ import { useRouter } from 'vue-router';
 			};
       if(num == 1){
         obj["page_req"]["current_page"] = num;
+        sfjz.value = true;
       }else{
         obj["page_req"]["current_page"] = pageSize.value;
       }
-      loading.value = true;
       var data = getReqInfo("HB.CX.MDZSWJ.DZSWJ1CZ.GRSBJKXXCXFY",obj); 
       const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
@@ -37,26 +37,41 @@ import { useRouter } from 'vue-router';
           a:"138589469db65ee29e1acb7a8c43087f"
         }  
          httpRequest.post('',dataval).then((res)=>{
-          loading.value = false;
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
             wxts.value = resData.body.wxts
             if(resData.body.page_info.items.length == 0){
-              cxList.value = [];
-              if(num){
+              if(num == 1){
                 Toast("暂无缴款记录")
-              }
-            }else{
-              if(num || cxList.value.length == 0){
-                cxList.value = resData.body.page_info.items
+                cxList.value = []
               }else{
-                cxList.value.push.apply(cxList.value,resData.body.page_info.items)
+                cxList.value = cxList.value.concat(resData.body.page_info.items)
+                zwsj.value = true;
+              }
+              sfjz.value = false;
+            }else{
+              if(num == 1){
+                cxList.value = resData.body.page_info.items;
+                zwsj.value = false;
+              }else{
+                cxList.value = cxList.value.concat(resData.body.page_info.items)
               }
               pageSize.value++
             }
-          }else{
-            Toast(resData.head.rtn_msg.message);
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            sfjz.value = false;
+            if(num == 1){
+              cxList.value = [];
+              jktext.value = resData.head.rtn_msg.message;
+              showjkmsg.value = true;
+            }else{
+              zwsj.value = true
+            }
           }
         })
     }
@@ -73,8 +88,13 @@ import { useRouter } from 'vue-router';
     const bjrxm : any = ref(null);
     const pageSize : any = ref(1);
     const cxList : any = ref([]);
-    const loading = ref(false);
     const wxts : any = ref(null);
+    const sfjz : any = ref(true);//判断是否继续底部加载
+    const showjkmsg = ref(false);
+    const jktext = ref("");
+    const zwsj = ref(false);
+    const yzcsvisibel = ref(false);
+    const yzcstext = ref("");
     const jkztArr = [
 						{
 							label:"缴款成功",
@@ -118,7 +138,7 @@ import { useRouter } from 'vue-router';
     }
     
     const onScroll = (scrollBottom: number) => {
-      if (scrollBottom < 50) {
+      if (scrollBottom < 20 && sfjz.value) {
         newGetCxjmyb(null);
       }
     };
@@ -128,13 +148,17 @@ import { useRouter } from 'vue-router';
       newGetCxjmyb(1);
     }
 
+    const yzcsConfirm = () => {
+    let params = "gt4://taxapp/home/open"
+    SMGNativeJS.commonuseTypes.nativeRouter(params,(type:any, result:any, error:any) => {})
+  }
+
     const wszm = (item:any) => {
       let obj = {	
 							"dzsphms": [item.dzsphm],
 							"pdfZhbj":"1",
 							"zsxmDm":item.zsxmDm,
 						}
-      loading.value = true;
       var data = getReqInfo("HB.HP.MDZSWJ.DZSWJ1CZ.WSZMWSSDY",obj); 
       const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
@@ -142,7 +166,6 @@ import { useRouter } from 'vue-router';
           a:"138589469db65ee29e1acb7a8c43087f"
         }  
          httpRequest.post('',dataval).then((res)=>{
-          loading.value = false;
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
@@ -152,13 +175,32 @@ import { useRouter } from 'vue-router';
               fileType:"jpg"
             }
             router.push({ name: 'picture', params: { data: JSON.stringify(obj) }});
-          }else{
-            Toast(resData.head.rtn_msg.message);
+          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            jktext.value = resData.head.rtn_msg.message;
+            showjkmsg.value = true;
           }
         })
     }
 
-  onMounted(()=>{
+  onMounted(async ()=>{
+    try {
+      let token = await getToken();
+      if(token.ok == "N"){
+        if(token.code == "999"){
+          yzcstext.value = token.msg;
+          yzcsvisibel.value = true;
+        }else{
+          jktext.value = token.msg;
+          showjkmsg.value = true;
+        }
+      }
+    } catch (error) {
+      console.error('获取 token 出错：', error);
+    }
     newGetCxjmyb(1)
   })
 </script>
@@ -224,7 +266,7 @@ import { useRouter } from 'vue-router';
     <div class="titleTip">
       <p>{{wxts}}</p>
     </div>
-    <t-list :async-loading="loading" @scroll="onScroll">
+    <t-list @scroll="onScroll">
       <div class="newDiv">
 				<div class="newcenter" v-for="(item,idx) in cxList" :key="idx">
           <p class="newli"><span>姓名:</span><span>{{item.xm}}</span></p>
@@ -240,9 +282,26 @@ import { useRouter } from 'vue-router';
             <t-button class="tbtn" theme="primary" type="submit" size="large" @click="wszm(item)">查看完税证明</t-button>
           </div>
 				</div>
+        <div class="zwsj" v-if="zwsj">
+          暂无更多数据
+        </div>
 			</div>
     </t-list>
-    <t-loading text="加载中" :loading="loading" layout="vertical" />
+    <t-dialog
+      v-model:visible="showjkmsg"
+      :content="jktext"
+      confirm-btn="确定"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="yzcsvisibel"
+      :content="yzcstext"
+      confirm-btn="确定"
+      @confirm="yzcsConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
   </div>
 </template>
 
@@ -260,10 +319,18 @@ import { useRouter } from 'vue-router';
   .tbtn{
     width: 45%;
   }
+  .newDiv{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
   .newcenter{
+    width: 90%;
+    background-color: #fff;
   	padding:10px;
     margin-bottom: 8px;
-  	border: 1px solid #999;
+  	/* border: 1px solid #999; */
+    box-shadow: 2px 2px 5px 3px #eee;
   	border-top-right-radius:8px ;
   	border-top-left-radius:8px ;
   	border-bottom-right-radius:8px ;
@@ -288,6 +355,10 @@ import { useRouter } from 'vue-router';
     padding: 6px;
   }
   .titleTip{
+    padding: 10px;
+  }
+  .zwsj{
+    text-align: center;
     padding: 10px;
   }
 </style>
