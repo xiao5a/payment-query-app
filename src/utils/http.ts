@@ -38,9 +38,12 @@ instance.interceptors.request.use(
             tokenValue = '';
           }
         }
+<<<<<<< HEAD
         // gethj().then((obj)=>{
         //     alert(JSON.stringify(obj))
         // })
+=======
+>>>>>>> 0b1c0c347588c843c32d71eaf35236abfd30ccd4
         const token = tokenValue;
         if(token){
             config.headers['token'] = token || "";
