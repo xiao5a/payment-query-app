@@ -91,7 +91,7 @@ import { useRouter } from 'vue-router';
           </t-popup>
         </t-form-item>
         <div class="button-group">
-          <t-button class="tbtn" theme="primary" type="submit" size="large" @click="newGetCxjmyb">下一步</t-button>
+          <t-button class="tbtn" shape="round" type="submit" size="large" @click="newGetCxjmyb">下一步</t-button>
         </div>
     </t-form>
   </div>

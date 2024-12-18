@@ -20,7 +20,7 @@ import { useRouter,useRoute } from 'vue-router';
           if(resData.head.rtn_msg.code == "000"){
             cxztArr.value = resData.body.rscldmList;
             tfxz.value = resData.body.zsxmList[0].label;
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -34,6 +34,11 @@ import { useRouter,useRoute } from 'vue-router';
     const getJfnd = () => {
 	  	let today = new Date();
 	  	let intYear = today.getFullYear();
+      if(propData.type == 'yb'){
+        if((today.getMonth() + 1) > 8){
+          intYear = intYear + 1
+        }
+      }
 	  	let yearData = [];
 	  	let data = {};
 	  	let num  = 7;
@@ -147,7 +152,7 @@ import { useRouter,useRoute } from 'vue-router';
         try {
           let token = await getToken();
           if(token.ok == "N"){
-            if(token.code == "999"){
+            if(token.code == "9999"){
               yzcstext.value = token.msg;
               yzcsvisibel.value = true;
             }else{
@@ -166,6 +171,10 @@ import { useRouter,useRoute } from 'vue-router';
       zjhm.value = propData.djxx.zjhm;
       sbjbjg.value = propData.djxx.sbjgMc;
       sbbm.value = propData.djxx.cxjmsbbm;
+      if((new Date().getMonth() + 1) > 8){
+          jfnd.value = new Date().getFullYear() + 1;
+          jfndValue.value = new Date().getFullYear() + 1;
+        }
     }else if(propData.type == 'lh'){
       xm.value = propData.djxx.xm;
       zjhm.value = propData.djxx.zjhm;
@@ -259,8 +268,8 @@ import { useRouter,useRoute } from 'vue-router';
           </t-popup>
         </t-form-item>
         <div class="button-group">
-          <t-button class="tbtn" theme="primary" type="submit" size="large" @click="gettfxx">可退费信息查询</t-button>
-          <t-button class="tbtn" theme="primary" type="submit" size="large" @click="tfjd">已退费进度查询</t-button>
+          <t-button class="tbtn" shape="round" type="submit" size="large" @click="gettfxx">可退费信息查询</t-button>
+          <t-button class="tbtn" shape="round" type="submit" size="large" @click="tfjd">已退费进度查询</t-button>
         </div>
     </t-form>
     <t-dialog

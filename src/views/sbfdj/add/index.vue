@@ -22,7 +22,7 @@ import { useRouter,useRoute } from 'vue-router';
                 label:item.code_name,
                 value:item.code
             }))
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -150,7 +150,7 @@ import { useRouter,useRoute } from 'vue-router';
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
              router.back();
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -226,8 +226,8 @@ import { useRouter,useRoute } from 'vue-router';
       :close-on-overlay-click="false"
     >
     </t-dialog>
-    <div class="row">
-      <t-button size="large" theme="primary" block @click="save">保存</t-button>
+    <div class="tbtndiv">
+      <t-button class="tbtn" size="large"  shape="round" block @click="save">保存</t-button>
     </div>
   </div>
 </template>

@@ -52,7 +52,7 @@ const getSbdjry = () => {
       } else {
         djryxxList.value = resData.body.ryxxsList;
       }
-    } else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+    } else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -137,7 +137,7 @@ const onConfirm = () => {
     console.log(resData)
     if(resData.head.rtn_msg.code == "000"){
       delsuces.value = true;
-    }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+    }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -211,7 +211,7 @@ onMounted(async () => {
   try {
       let token = await getToken();
       if(token.ok == "N"){
-        if(token.code == "999"){
+        if(token.code == "9999"){
           yzcstext.value = token.msg;
           yzcsvisibel.value = true;
         }else{
@@ -277,8 +277,8 @@ onMounted(async () => {
         <t-button class="adbtn" size="large" theme="primary" @click="add">增加</t-button>
         <t-button class="adbtn" size="large" theme="primary" @click="delet">删除</t-button>
       </div> -->
-      <div class="tonext">
-         <t-button class="nextbtn" size="large" theme="primary" block @click="next">下一步</t-button>
+      <div class="tbtndiv">
+         <t-button  class="tbtn" size="large"  shape="round" block @click="next">下一步</t-button>
       </div>
     </div>
     <t-dialog

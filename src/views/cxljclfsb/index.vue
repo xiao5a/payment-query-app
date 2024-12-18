@@ -133,7 +133,7 @@
       </t-popup>
     </t-form-item>
     <div class="row">
-      <t-button class="tbtn" size="large" theme="primary" block @click="sb">申报</t-button>
+      <t-button class="tbtn" size="large" shape="round" block @click="sb">申报</t-button>
     </div>
   </t-form>
    <t-dialog
@@ -362,7 +362,7 @@ import { useRouter } from 'vue-router';
         zsdqxArr.value = JSON.parse(JSON.stringify(resData.body.zsdqxjh.zsdqxList).replace(/xzqhszMc/g, 'label').replace(/xzqhszDm_QX/g, 'value'));
         zsdwArr.value = JSON.parse(JSON.stringify(resData.body.zsdwjh.zsdwList).replace(/zsdwmc/g, 'label').replace(/zsdwsh/g, 'value'));
         ssjdxzArr.value = JSON.parse(JSON.stringify(resData.body.ssjdxzjh.ssjdxzList).replace(/ssjdxzmc/g, 'label').replace(/ssjdxzdm/g, 'value'));
-      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+      }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -496,7 +496,7 @@ import { useRouter } from 'vue-router';
       if(resData.head.rtn_msg.code == "000"){
         qrvisible.value = true;
         msg.value = resData.body;
-      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+      }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -518,7 +518,7 @@ import { useRouter } from 'vue-router';
     try {
       let token = await getToken();
       if(token.ok == "N"){
-        if(token.code == "999"){
+        if(token.code == "9999"){
           yzcstext.value = token.msg;
           yzcsvisibel.value = true;
         }else{

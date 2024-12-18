@@ -94,6 +94,13 @@ function showLess(inWord: string, length: number) {
     return inWord.substring(0, length) + '...';
 }
 
+function isChineseAndLetters(str: string): boolean {
+    return /^[a-zA-Z\u4e00-\u9fa5]+$/.test(str);
+}
+function isNumeric(str: string): boolean {
+    return /^\d+$/.test(str);
+}
+
 export default {
     checkObjValue,
     getFileSuffixName,
@@ -109,5 +116,7 @@ export default {
     alert,
     getUUID,
     getCookie,
-    showLess
+    showLess,
+    isChineseAndLetters,
+    isNumeric
 }

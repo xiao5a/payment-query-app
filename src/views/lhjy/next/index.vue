@@ -29,6 +29,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
     var resData = JSON.parse(sm4Util.decryptData_ECB(res));
     console.log(resData)
     if(resData.head.rtn_msg.code == "000"){
+      jfdcOptionsa.value = resData.body.dcxxBodies;
       if(propData.newCbxxArr[0].grjfxxes[0].zsxmdm == "10201"){
 					jfdcOptions.value = resData.body.dcxxBodies.map((item)=>({
 						"label":item.dcmc + "/月",
@@ -40,7 +41,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
 						"value":item.jfjs
 					}))
 				}
-    }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+    }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -74,7 +75,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
       if(resData.head.rtn_msg.code == "000"){
         wxts.value = resData.body.message;
         wxtsvisibel.value = true;
-      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+      }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -114,7 +115,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
         },500)
          let params = { url: resData.body.payurl, title:"灵活就业缴费" } 
         SMGNativeJS.commonuseTypes.openView(params,(type, result, error) => {})
-      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+      }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -167,7 +168,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
         if(resData.head.rtn_msg.reason){
           jktext.value = resData.head.rtn_msg.reason;
           showjkmsg.value = true;
-        }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+        }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -231,7 +232,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
       if(resData.head.rtn_msg.code == "000"){
         sbxxzsbz.value = "2";
         newHdxxList.value = resData.body.lhjyGzHdtqResponses;
-      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+      }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -267,9 +268,9 @@ import { IconFont } from 'tdesign-icons-vue-next';
     }
     sessionStorage.removeItem("zfurl")
     var jfdcmc = "";
-		for(var i = 0;i<jfdcOptions.value.length;i++){
-			if(jfdcValue.value == jfdcOptions.value[i].jfjs){
-				jfdcmc =jfdcOptions.value[i].dcmc;
+		for(var i = 0;i<jfdcOptionsa.value.length;i++){
+			if(jfdcValue.value == jfdcOptionsa.value[i].jfjs){
+				jfdcmc =jfdcOptionsa.value[i].dcmc;
 			}
 		}
     let obj = {
@@ -313,7 +314,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
 						Toast("当前险种存在医保核定单信息，请先完成核定单缴费")
 					}
 				}
-      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+      }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -374,6 +375,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
   const dzsphm = ref(null);
   const sfzfvisibel = ref(false);
   const jfzje = ref(null);
+  const jfdcOptionsa : any = ref([])
 
   const ssqzState = reactive({
     show: false,
@@ -428,7 +430,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
     try {
       dlInfo.value = await getToken();
       if(dlInfo.value.ok == "N"){
-        if(dlInfo.value.code == "999"){
+        if(dlInfo.value.code == "9999"){
           yzcstext.value = dlInfo.value.msg;
           yzcsvisibel.value = true;
         }else{
@@ -496,8 +498,8 @@ import { IconFont } from 'tdesign-icons-vue-next';
         <span class="cell">{{ jfdc }}</span>
       </t-cell>
     </t-list>
-    <div class="row" v-show="propData.jfndVal == 'lhjy998' || propData.jfndVal == 'lhjy999' || propData.jfndVal == 'lhjy997'">
-      <t-button size="large" class="tbtn" theme="primary" block @click="newHdxx">申报信息</t-button>
+    <div class="tbtndiv" v-show="propData.jfndVal == 'lhjy998' || propData.jfndVal == 'lhjy999' || propData.jfndVal == 'lhjy997'">
+      <t-button size="large" class="tbtn" shape="round" block @click="newHdxx">申报信息</t-button>
     </div>
     <t-list v-show="newHdxxList.length > 0">
         <div class="lxTitle">
@@ -537,8 +539,8 @@ import { IconFont } from 'tdesign-icons-vue-next';
           </div>
         </div>
       </t-list>
-      <div class="row" v-show="newHdxxList.length > 0">
-        <t-button class="tbtn" size="large" theme="primary" block @click="jk">缴款</t-button>
+      <div class="tbtndiv" v-show="newHdxxList.length > 0">
+        <t-button size="large" class="tbtn" shape="round" block @click="jk">缴款</t-button>
       </div>
     </div>
     <t-popup v-model="ssqqState.show" placement="bottom">
@@ -628,11 +630,6 @@ import { IconFont } from 'tdesign-icons-vue-next';
 </template>
 
 <style scoped>
-  .row{
-    padding: 20px 0;
-    display: flex;
-    justify-content: center;
-  }
   .list{
     background-color: #fff;
   }

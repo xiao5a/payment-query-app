@@ -51,7 +51,7 @@
     >
     </t-dialog>
   <div class="button-group">
-    <t-button class="tbtn" theme="primary" type="submit" size="large" @click="tj">提交</t-button>
+    <t-button class="tbtn" shape="round" type="submit" size="large" @click="tj">提交</t-button>
   </div>
 </template>
 
@@ -110,7 +110,7 @@ const tj = () => {
 						"yyrq": propData.yyrq,
 						"yysj": propData.yysjd,
 						"zjhm": propData.zjhm,
-						"nsrsbh":  "91420104MA4F5F6D0T",//nsrsbh.value,
+						"nsrsbh":  nsrsbh.value,
 						"sjh": propData.sjh,
 						"areaid": "",
 						"areamc": "",
@@ -140,7 +140,7 @@ const tj = () => {
 					    }else{
 					    	Toast(data.info);
 					    }
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -154,7 +154,7 @@ const tj = () => {
 onMounted(async ()=>{
   let token = await getToken();
       if(token.ok == "N"){
-        if(token.code == "999"){
+        if(token.code == "9999"){
           yzcstext.value = token.msg;
           yzcsvisibel.value = true;
         }else{
@@ -162,7 +162,8 @@ onMounted(async ()=>{
           showjkmsg.value = true;
         }
       }else{
-        nsrsbh.value = token.nsrsbh;
+        let exinfo = JSON.parse(token.extInfo)
+        nsrsbh.value = exinfo.nsrsbh;
       }
     mc.value = propData.listobj.objlist.dtmc;
     dz.value = propData.listobj.objlist.dtdz;

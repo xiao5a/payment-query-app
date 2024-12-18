@@ -32,7 +32,7 @@ import { Icon } from 'tdesign-icons-vue-next';
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
             cxList.value = resData.body.page_info.items;
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -68,7 +68,7 @@ import { Icon } from 'tdesign-icons-vue-next';
         jktext.value = "未查询到可退费信息";
               showjkmsg.value = true;
 			}
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -112,7 +112,7 @@ import { Icon } from 'tdesign-icons-vue-next';
         jktext.value = "未查询到可退费信息";
               showjkmsg.value = true;
 			}
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -212,7 +212,7 @@ import { Icon } from 'tdesign-icons-vue-next';
           <p class="newli"><span>审核状态:</span><span>{{item.swshjg}}</span></p>
           <p class="newli"><span>审核结果:</span><span>{{item.shjg}}</span></p>
           <div class="button-group">
-            <t-button class="tbtn" theme="primary" type="submit" size="large" @click="sure(item)">退费</t-button>
+            <t-button class="tbtn" shape="round" type="submit" size="large" @click="sure(item)">退费</t-button>
           </div>
 	  	</div>
 	  </div>
@@ -234,7 +234,7 @@ import { Icon } from 'tdesign-icons-vue-next';
           <p class="newli"><span>费款所属期止:</span><span>{{item.fkssqz}}</span></p>
           <p class="newli"><span>缴费发生日期:</span><span>{{item.jkrq}}</span></p>
           <div class="button-group">
-            <t-button class="tbtn" theme="primary" type="submit" size="large" @click="sure(item)">退费</t-button>
+            <t-button class="tbtn" shape="round" type="submit" size="large" @click="sure(item)">退费</t-button>
           </div>
 	  	</div>
 	  </div>
@@ -279,7 +279,7 @@ import { Icon } from 'tdesign-icons-vue-next';
       </t-checkbox-group>
     </t-list>
     <div class="tonext" v-show="propData.type == 'lh' && cxList.length > 0">
-         <t-button class="nextbtn" size="large" theme="primary" block @click="lhsure">退费</t-button>
+         <t-button class="nextbtn" size="large" shape="round" block @click="lhsure">退费</t-button>
       </div>
       <t-dialog
       v-model:visible="showjkmsg"

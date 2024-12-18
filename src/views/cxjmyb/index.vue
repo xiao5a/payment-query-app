@@ -27,7 +27,7 @@ import { useRouter,useRoute } from 'vue-router';
         if(resData.head.rtn_msg.reason){
           msgtext.value = resData.head.rtn_msg.reason;
           showmsg.value = true;
-        }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+        }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -55,7 +55,7 @@ import { useRouter,useRoute } from 'vue-router';
       if(resData.head.rtn_msg.code == "000"){
         wxts.value = resData.body.message;
         wxtsvisibel.value = true;
-      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+      }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -99,7 +99,7 @@ import { useRouter,useRoute } from 'vue-router';
         if(resData.head.rtn_msg.reason){
           jktext.value = resData.head.rtn_msg.reason;
           showjkmsg.value = true;
-        }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+        }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -147,7 +147,7 @@ import { useRouter,useRoute } from 'vue-router';
         if(resData.head.rtn_msg.reason){
           jktext.value = resData.head.rtn_msg.reason;
           showjkmsg.value = true;
-        }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+        }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -201,7 +201,7 @@ import { useRouter,useRoute } from 'vue-router';
       let token = await getToken();
       // 这里可以使用 dlinfo 的值
       if(token.ok == "N"){
-        if(token.code == "999"){
+        if(token.code == "9999"){
           yzcstext.value = token.msg;
           yzcsvisibel.value = true;
         }else{
@@ -250,8 +250,8 @@ import { useRouter,useRoute } from 'vue-router';
         </t-cell>
       </t-list>
     </t-list>
-    <div class="row" v-if="ybxxList?.length > 0">
-      <t-button size="large" theme="primary" block @click="jk">缴款</t-button>
+    <div class="tbtndiv" v-if="ybxxList?.length > 0">
+      <t-button class="tbtn" size="large" shape="round" block @click="jk">缴款</t-button>
     </div>
     <t-dialog
       v-model:visible="showmsg"

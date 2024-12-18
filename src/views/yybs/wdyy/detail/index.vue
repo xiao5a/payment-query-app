@@ -27,19 +27,19 @@
     <t-form-item label="预约状态" name="C_BLZT">
       <t-input v-model="propData.C_BLZT" borderless readonly></t-input>
     </t-form-item>
-    <t-form-item label="预约人证件号码" name="C_ZJHMstar">
-      <t-input v-model="propData.C_ZJHMstar" borderless readonly></t-input>
+    <t-form-item label="预约人证件号码" name="C_ZJHM">
+      <t-input v-model="propData.C_ZJHM" borderless readonly></t-input>
     </t-form-item>
     <t-form-item label="预约人联系电话" name="C_SJHM">
       <t-input v-model="propData.C_SJHM" borderless readonly></t-input>
     </t-form-item>
     <div class="row" v-if="propData.C_BLZT=='未办理'">
-      <t-button class="tbtn" size="large" theme="primary" block @click="quyy(propData.C_UUID)">取消预约</t-button>
+      <t-button class="tbtn" size="large" shape="round" block @click="quyy(propData.C_UUID)">取消预约</t-button>
     </div>
   </t-form>
    <t-dialog
       v-model:visible="qxvisibel"
-      :content="取消成功"
+      content="取消成功"
       confirm-btn="确定"
       @conform="qxconfirm"
       :close-on-overlay-click="false"
@@ -94,7 +94,6 @@ import { useRouter,useRoute } from 'vue-router';
             var data = resData.body.taxML;				
 			var code_head = resData.head.rtn_code;
             if(code_head == '0'){		
-				console.log("+++++++++++ taxML +++++++++++++ "+JSON.stringify(res.body.taxML));
 				if(data.flag == 'Y'){
                     qxvisibel.value = true;				
 				}else{
@@ -104,7 +103,7 @@ import { useRouter,useRoute } from 'vue-router';
                 jktext.value = resData.head.rtn_msg.Message;
                 showjkmsg.value = true;
 			}
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -126,7 +125,7 @@ import { useRouter,useRoute } from 'vue-router';
 
   onMounted( ()=>{
     var reg = /^(\d{6})\d*(\d{4})$/;
-	propData.C_ZJHMstar=propData.C_ZJHM.replace(reg, "$1****$2")
+	  propData.C_ZJHMstar=propData.C_ZJHM.replace(reg, "$1****$2")
   })
 
 </script>

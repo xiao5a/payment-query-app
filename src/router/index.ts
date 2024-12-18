@@ -225,7 +225,7 @@ const routes: RouteRecordRaw[] = [
     },
     //一键预约
     {
-        path: '/hbsw/hbsb/yjyy',
+        path: '/hbsw/hbsb/yjyy/:data',
         name: 'yjyy',
         component: () => import('../views/yybs/yjyy/index.vue')
     },

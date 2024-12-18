@@ -44,7 +44,7 @@ import { Icon } from 'tdesign-icons-vue-next';
                 }
                 router.replace({name:"cxdjxx" ,  params: {data : JSON.stringify(obj)} })
             }
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -113,7 +113,7 @@ import { Icon } from 'tdesign-icons-vue-next';
     try {
       token.value =  await getToken();
       if(token.ok == "N"){
-        if(token.code == "999"){
+        if(token.code == "9999"){
           yzcstext.value = token.msg;
           yzcsvisibel.value = true;
         }else{
@@ -171,7 +171,7 @@ import { Icon } from 'tdesign-icons-vue-next';
       </t-checkbox-group>
     </t-list>
     <div class="tonext" v-show="cxList.length > 0">
-         <t-button class="nextbtn" size="large" theme="primary" block @click="sure">退费</t-button>
+         <t-button  class="tbtn" shape="round" size="large" block @click="sure">退费</t-button>
       </div>
     <t-dialog
       v-model:visible="showjkmsg"
@@ -194,16 +194,6 @@ import { Icon } from 'tdesign-icons-vue-next';
 <style scoped>
   .row{
     margin-top: 20px;
-  }
-  .button-group {
-    box-sizing: border-box;
-    padding: 8px;
-    display: flex;
-    justify-content: space-around;
-    position: relative;
-  }
-  .tbtn{
-    width: 45%;
   }
   .newDiv{
     padding: 10px 0;

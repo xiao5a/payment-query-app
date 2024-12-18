@@ -11,9 +11,9 @@
           <p class="newli"><span>应征凭证序号:</span><span>{{item.yzpzlsh}}</span></p>
           <p class="newli"><span>税款所属期:</span><span>{{item.SKSSQQ}} 至 {{item.SKSSQZ}}</span></p>
           <div class="button-group">
-            <t-button class="tbtn" theme="primary" type="submit" size="large" v-if="zszt == false" @click="jk(item)">缴款</t-button>
-            <t-button class="tbtn" theme="primary" type="submit" size="large" v-if="zszt == false" @click="zf(item)">作废</t-button>
-            <t-button class="tbtn" theme="primary" type="submit" size="large" v-if="zszt == true" @click="gosbxx">查询申报信息</t-button>
+            <t-button class="tbtn"  shape="round" type="submit" size="large" v-if="zszt == false" @click="jk(item)">缴款</t-button>
+            <t-button class="tbtn"  shape="round" type="submit" size="large" v-if="zszt == false" @click="zf(item)">作废</t-button>
+            <t-button class="tbtn"  shape="round" type="submit" size="large" v-if="zszt == true" @click="gosbxx">查询申报信息</t-button>
           </div>
 	    </div>
 	  </div>
@@ -82,7 +82,7 @@
     >
     </t-dialog>
       <div class="button-group">
-        <t-button class="tbtn" theme="primary" type="submit" size="large" @click="gotoJk">确认缴款</t-button>
+        <t-button class="tbtn" shape="round" type="submit" size="large" @click="gotoJk">确认缴款</t-button>
       </div>
     </t-popup>
 </template>
@@ -183,7 +183,7 @@ const gotoJk = () => {
                      // 返回状态 result:  success-成功 fail-失败 cancel-取消
                 });
             }
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -219,7 +219,7 @@ const zuofConfirm = () => {
           if(resData.head.rtn_msg.Code == "000"){
             msg.value = resData.body.message;
             pubvisible.value = true;
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;

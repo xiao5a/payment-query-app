@@ -72,7 +72,7 @@ export function getReqInfo(tran_id, taxML) {
                 },
                 {
                     "name": "sjry",
-                    "value": "mobile2021"
+                    "value": "mobile2024"
                 },
                 {
                     "name": "sjjg",
@@ -135,6 +135,7 @@ export const getToken = async () => {
   }
   const res = await httpRequest.post('', dataval);
   var resData = JSON.parse(sm4Util.decryptData_ECB(res));
+  console.log(JSON.stringify(resData))
   if (resData.head.rtn_msg.Code === "000") {
     resData.body.ok = "Y";
     return resData.body;

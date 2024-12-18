@@ -81,10 +81,7 @@ body{
     background-color: #ffffff;
   }
   a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
+    color: #4285F4;
   }
 }
 
@@ -104,9 +101,19 @@ ul {
 .lxTitle b {
   width: 4px;
   height: 16px;
-  background: #3d75c5;
+  background: #4285F4;
   display: inline-block;
   float: left;
   margin-right: 10px;
   margin-top: 5px;
+}
+.tbtndiv{
+  margin-top: 20px;
+    display: flex;
+    justify-content: center;
+}
+.t-button--default{
+  width: 90%!important;
+  background-color: #4285F4!important;
+  color: #fff!important;
 }

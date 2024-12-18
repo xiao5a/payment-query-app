@@ -65,9 +65,32 @@
       </t-form>
     </div>
     <div class="row">
-      <t-button size="large" theme="primary" block @click="toYY">预约</t-button>
+      <t-button size="large" shape="round" block @click="toYY">预约</t-button>
     </div>
   </div>
+  <t-dialog
+      v-model:visible="showjkmsg"
+      :content="jktext"
+      confirm-btn="确定"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="yzcsvisibel"
+      :content="yzcstext"
+      confirm-btn="确定"
+      @confirm="yzcsConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="yycgvisibel"
+      content="预约成功"
+      confirm-btn="确定"
+      @confirm="yycgConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
 </template>
 
 <script lang="ts" setup>
@@ -81,7 +104,7 @@ import { Toast } from 'tdesign-mobile-vue';
 
 const router = useRouter();
 const route = useRoute();
-// const propData = JSON.parse(route.params.data);
+const propData = JSON.parse(route.params.data);
 const options = reactive({
   value: 2
 });
@@ -91,6 +114,7 @@ const sfzhvisible = ref(false);
 const yysjvisible = ref(false);
 const ywlxvisible = ref(false);
 const isCountingDown = ref(false);
+const yycgvisibel = ref(false);
 const sfzh = ref(null);
 const sfzhValue = ref(null);
 const yylx = ref(null);
@@ -108,6 +132,12 @@ const list : any = ref([]);
 const sjArr : any = ref([]);
 const radio1 = ref(null);
 const groupedArr : any = ref([]);
+const showjkmsg = ref(false);
+const jktext = ref("");
+const yzcsvisibel = ref(false);
+const yzcstext = ref("");
+const djxh = ref(null);
+const nsrsbh = ref(null);
 const count = [
     {title:"选择办税大厅",value:"1"},
     {title:"选择业务类型",value:"2"},
@@ -134,6 +164,10 @@ const ywlxConfirm = (val: string[], context: number[]) => {
   yylx.value = context.label[0];
   yylxValue.value = val[0];
   ywlxvisible.value = false;
+}
+
+const yycgConfirm = () =>{
+  router.back();
 }
 
 const onChange = (value: string) => {
@@ -222,21 +256,20 @@ const sendyzm = () => {
             }else{
               Toast(data.info)
             }
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            jktext.value = resData.head.rtn_msg.Message;
+            showjkmsg.value = true;
           }
-        //   else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
-        //     //如果超时,提示超时，弹框关闭页面回首页
-        //     yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
-        //     yzcsvisibel.value = true;
-        // }else{
-        //     jktext.value = resData.head.rtn_msg.Message;
-        //     showjkmsg.value = true;
-        //   }
         })
   }
 }
 
 const getYjyy = () => {
-  var taxML = {"actionName":"Yhs","methodName":"sjfw_wsyy_yjyy","jgdm": "14201030000","djxh": "10214201000000443767","nsrsbh": "91420104MA4F5F6D0T"}
+  var taxML = {"actionName":"Yhs","methodName":"sjfw_wsyy_yjyy","jgdm": "14201030000","djxh":djxh.value,"nsrsbh": nsrsbh.value}
   var data = getReqInfo("com.nsfw.itbys",{taxML : taxML}); 
   const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
@@ -262,15 +295,38 @@ const getYjyy = () => {
 							"ZJHM": "",
 						}
 					}
-          
-					var yyinfo = {
-						SWJGBM: dtyyxx.SWJGBM,//获取纳税人 zgjg_dm
-						DTBM: dtyyxx.DTBM,
-						DTMC: (dtyyxx.DTMC).replace("国家税务总局",""),
-						DTDZ: dtyyxx.DTDZ,
-						YWLXBM: lsyyxx.YWLXBM || '',
-						YWLXMC: lsyyxx.YWLXMC || '',
-						ZJHM: lsyyxx.ZJHM || '',
+          if(propData.type == "rukou"){
+              var yyinfo = {
+					  	SWJGBM: dtyyxx.SWJGBM,//获取纳税人 zgjg_dm
+					  	DTBM: dtyyxx.DTBM,
+					  	DTMC: (dtyyxx.DTMC).replace("国家税务总局",""),
+					  	DTDZ: dtyyxx.DTDZ,
+					  	YWLXBM: lsyyxx.YWLXBM || '',
+					  	YWLXMC: lsyyxx.YWLXMC || '',
+					  	ZJHM: lsyyxx.ZJHM || '',
+					  	ZJHM_JM: '',
+					  	YYRQ_YYSJ:'',
+					  	YYRQ:'',
+					  	YYSJD:'',
+					  	YZM:'',
+					  	SJHM:''
+					  };
+            fwtmc.value = dtyyxx.DTMC.replace("国家税务总局","");
+            fwtdz.value = dtyyxx.DTDZ;
+            yylx.value = dtyyxx.YWLXMC;
+            yylxValue.value = dtyyxx.YWLXBM;
+					  yysj.value = dtyyxx.YYRQ_YYSJ;
+            sfzh.value = dtyyxx.ZJHM_JM;
+            yddh.value = dtyyxx.SJHM;
+          }else{
+            var yyinfo = {
+						SWJGBM: propData.C_YYJG_BM || dtyyxx.SWJGBM,//获取纳税人 zgjg_dm
+						DTBM: propData.C_YYDT_BM || dtyyxx.DTBM,
+						DTMC: (propData.C_YYDT_MC || dtyyxx.DTMC).replace("国家税务总局",""),
+						DTDZ: propData.C_DIZ || dtyyxx.DTDZ,
+						YWLXBM: propData.C_YWLX_BM || lsyyxx.YWLXBM || '',
+						YWLXMC: propData.C_YWLX_MC || lsyyxx.YWLXMC || '',
+						ZJHM: propData.C_ZJHM || lsyyxx.ZJHM || '',
 						ZJHM_JM: '',
 						YYRQ_YYSJ:'',
 						YYRQ:'',
@@ -278,23 +334,28 @@ const getYjyy = () => {
 						YZM:'',
 						SJHM:''
 					};
-														
-					yyinfoa.value = yyinfo;
-          fwtmc.value = dtyyxx.DTMC.replace("国家税务总局","");
-          fwtdz.value = dtyyxx.DTDZ;
+          fwtmc.value = propData.C_YYDT_MC.replace("国家税务总局","");
+          fwtdz.value = propData.C_DIZ;
           yylx.value = dtyyxx.YWLXMC;
-          yylxValue.value = dtyyxx.YWLXBM;
+          yylxValue.value = propData.C_YWLX_BM;
 					yysj.value = dtyyxx.YYRQ_YYSJ;
-          sfzh.value = dtyyxx.ZJHM_JM;
+          sfzh.value = propData.C_ZJHM || lsyyxx.ZJHM || '';
           yddh.value = dtyyxx.SJHM;
+          }							
+					yyinfoa.value = yyinfo;
 
 					setYwlx();
 					setZjhm();
 				}else{
 					Toast("暂无可预约时间！");
 				}
-          }else{
-            Toast(resData.head.rtn_msg.Message);
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            jktext.value = resData.head.rtn_msg.Message;
+            showjkmsg.value = true;
           }
         })
 }
@@ -376,8 +437,13 @@ const getYjyy = () => {
 						  // yyinfoa.value.YWLXMC = '请选择业务类型';
 						  // yyinfoa.value.YWLXBM = '0';
             }
-          }else{
-            // Toast(resData.head.rtn_msg.Message);
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+        }else{
+            jktext.value = resData.head.rtn_msg.Message;
+            showjkmsg.value = true;
           }
         })
 	}
@@ -447,11 +513,17 @@ const getYjyy = () => {
 				    	}else{
 				    		Toast(data.info);
 				    	}
-				    }else{
-				    	Toast(resData.head.rtn_msg.Message);
-				    }				
+				    }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+            }else{
+                jktext.value = resData.head.rtn_msg.Message;
+                showjkmsg.value = true;
+          }			
           }else{
-            Toast("数据异常！");
+            jktext.value = "数据异常！";
+            showjkmsg.value = true;
           }
         })
   }
@@ -459,14 +531,14 @@ const getYjyy = () => {
   const save_yy = () => {
     var taxML = {"actionName": "wsyy","methodName": "saveYyInfo",
 						"swjgj_dm": yyinfoa.value.SWJGBM,
-						"swjg_dm": fwtdz.value,
+						"swjg_dm": yyinfoa.value.DTBM,
 						"dtmc": fwtmc.value,
 						"ywcklx_dm": yylxValue.value,
 						"ywmc": yylx.value,
 						"yyrq": currentValue.value,
 						"yysj": radio1.value,
 						"zjhm": sfzhValue.value,
-						"nsrsbh": "91420104MA4F5F6D0T",
+						"nsrsbh": nsrsbh.value,
 						"sjh": yddh.value,
 						"areaid": "",
 						"areamc": "",
@@ -489,15 +561,21 @@ const getYjyy = () => {
 				    var code_head = resData.head.rtn_code;
             if(code_head == '0'){
 				    	if(data.flag=="Y"){
-				    					
+				    					//预约成功，返回
 				    	}else{
 				    		Toast(data.info);
 				    	}
-				    }else{
-				    	Toast(resData.head.rtn_msg.Message);
-				    }				
+				    }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
+            //如果超时,提示超时，弹框关闭页面回首页
+            yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
+            yzcsvisibel.value = true;
+            }else{
+                jktext.value = resData.head.rtn_msg.Message;
+                showjkmsg.value = true;
+          }					
           }else{
-            Toast("数据异常！");
+           jktext.value = "数据异常！";
+            showjkmsg.value = true;
           }
         })
   }
@@ -512,7 +590,19 @@ const getYjyy = () => {
 onMounted(async ()=>{
   try {
       let token = await getToken();
-      // 这里可以使用 dlinfo 的值
+      if(token.ok == "N"){
+        if(token.code == "999"){
+          yzcstext.value = token.msg;
+          yzcsvisibel.value = true;
+        }else{
+          jktext.value = token.msg;
+          showjkmsg.value = true;
+        }
+      }else{
+        let exinfo = JSON.parse(token.extInfo)
+        nsrsbh.value = exinfo.nsrsbh;
+        djxh.value = exinfo.djxh;
+      }
     } catch (error) {
       console.error('获取 token 出错：', error);
     }

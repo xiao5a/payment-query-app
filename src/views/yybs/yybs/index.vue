@@ -115,7 +115,7 @@ const next = (item : any) => {
 }
 
 const getList = () => {
-  var taxML = {"actionName": "wsyy","methodName": "mobile_YYDT","djxh":"10214201000000443767"};//10214201000000443767
+  var taxML = {"actionName": "wsyy","methodName": "mobile_YYDT","djxh":djxh.value};//10214201000000443767
   var data = getReqInfo("com.nsfw.itbys",{taxML : taxML}); 
   const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
@@ -135,7 +135,7 @@ const getList = () => {
             }else{
               kgvisibel.value = true;
             }
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -150,7 +150,7 @@ onMounted(async ()=>{
     try {
       let token = await getToken();
       if(token.ok == "N"){
-        if(token.code == "999"){
+        if(token.code == "9999"){
           yzcstext.value = token.msg;
           yzcsvisibel.value = true;
         }else{
@@ -158,7 +158,8 @@ onMounted(async ()=>{
           showjkmsg.value = true;
         }
       }else{
-        djxh.value = token.djxh;
+        let exinfo = JSON.parse(token.extInfo)
+        djxh.value = exinfo.djxh;
       }
       // 这里可以使用 dlinfo 的值
     } catch (error) {

@@ -59,7 +59,7 @@ import { useRouter } from 'vue-router';
               }
               pageSize.value++
             }
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -175,7 +175,7 @@ import { useRouter } from 'vue-router';
               fileType:"jpg"
             }
             router.push({ name: 'picture', params: { data: JSON.stringify(obj) }});
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -190,7 +190,7 @@ import { useRouter } from 'vue-router';
     try {
       let token = await getToken();
       if(token.ok == "N"){
-        if(token.code == "999"){
+        if(token.code == "9999"){
           yzcstext.value = token.msg;
           yzcsvisibel.value = true;
         }else{
@@ -259,8 +259,8 @@ import { useRouter } from 'vue-router';
           <t-input v-model="bjrxm" borderless placeholder="请输入姓名"></t-input>
         </t-form-item>
         <div class="button-group">
-          <t-button class="tbtn" theme="primary" type="submit" size="large" @click="chax">查询</t-button>
-          <t-button class="tbtn" theme="primary" type="submit" size="large" @click="restart">重置</t-button>
+          <t-button class="tbtn" shape="round" type="submit" size="large" @click="chax">查询</t-button>
+          <t-button class="tbtn" shape="round" type="submit" size="large" @click="restart">重置</t-button>
         </div>
     </t-form>
     <div class="titleTip">
@@ -278,8 +278,8 @@ import { useRouter } from 'vue-router';
           <p class="newli"><span>税款所属期:</span><span>{{item.ssqq}}到{{item.ssqz}}</span></p>
           <p class="newli"><span>缴款方式:</span><span>{{item.jkfsMc}}</span></p>
           <p class="newli"><span>缴款状态:</span><span>{{item.jkztMc}}</span></p>
-          <div class="button-group">
-            <t-button class="tbtn" theme="primary" type="submit" size="large" @click="wszm(item)">查看完税证明</t-button>
+          <div class="tbtndiv">
+            <t-button class="tbtn" shape="round" type="submit" size="large" @click="wszm(item)">查看完税证明</t-button>
           </div>
 				</div>
         <div class="zwsj" v-if="zwsj">
@@ -306,18 +306,12 @@ import { useRouter } from 'vue-router';
 </template>
 
 <style scoped>
-  .row{
-    margin-top: 20px;
-  }
   .button-group {
     box-sizing: border-box;
     padding: 8px;
     display: flex;
     justify-content: space-around;
     position: relative;
-  }
-  .tbtn{
-    width: 45%;
   }
   .newDiv{
     display: flex;

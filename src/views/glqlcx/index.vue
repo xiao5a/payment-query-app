@@ -50,8 +50,8 @@
       </t-popup>
     </t-form-item>
     <div class="button-group">
-      <t-button theme="primary" type="submit" size="large" @click="getXX(1)">查询</t-button>
-      <t-button theme="default" variant="base" type="reset" size="large" @click="restart">重置</t-button>
+      <t-button class="tbtn" shape="round" type="submit" size="large" @click="getXX(1)">查询</t-button>
+      <t-button theme="default" shape="round" variant="base" type="reset" size="large" @click="restart">重置</t-button>
     </div>
   </t-form>
   <t-list @scroll="onScroll">
@@ -66,10 +66,9 @@
           <p class="newli"><span>应征凭证序号:</span><span>{{item.yzpzlsh}}</span></p>
           <p class="newli"><span>税款所属期:</span><span>{{item.SKSSQQ}} 至 {{item.SKSSQZ}}</span></p>
           <div class="button-group">
-            <t-button class="tbtn" theme="primary" type="submit" size="large" v-show="item.jkzt=='未缴款'" @click="jk(item)">缴款</t-button>
-            <t-button class="tbtn" theme="primary" type="submit" size="large" v-show="item.jkzt=='未缴款'" @click="zf(item)">作废</t-button>
-            <t-button class="tbtn" theme="primary" type="submit" size="large" v-show="item.jkzt!='缴款成功'" @click="cyzt(item)">查验状态</t-button>
-            <t-button class="tbtn" theme="primary" type="submit" size="large" v-show="item.jkzt=='缴款成功'" @click="prtwszmFunc(item)">查看完税证明</t-button>
+            <t-button class="tbtn" shape="round" type="submit" size="large" v-show="item.jkzt=='未缴款'" @click="jk(item)">缴款</t-button>
+            <t-button class="tbtn" shape="round" type="submit" size="large" v-show="item.jkzt=='未缴款'" @click="zf(item)">作废</t-button>
+            <t-button class="tbtn" shape="round" type="submit" size="large" v-show="item.jkzt!='缴款成功'" @click="cyzt(item)">查验状态</t-button>
           </div>
 				</div>
 			</div>
@@ -104,7 +103,7 @@
         </t-radio-group>
       </div>
       <div class="button-group">
-        <t-button class="tbtn" theme="primary" type="submit" size="large" @click="gotoJk">确认缴款</t-button>
+        <t-button class="tbtn" shape="round" type="submit" size="large" @click="gotoJk">确认缴款</t-button>
       </div>
     </t-popup>
     <t-dialog
@@ -207,7 +206,7 @@ const getXX = () => {
             }else{
               cxList.value = resData.body.sbxxs;
             }
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -277,7 +276,7 @@ const gotoJk = () => {
                      // 返回状态 result:  success-成功 fail-失败 cancel-取消
                 });
             }
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -311,7 +310,7 @@ const zuofConfirm = () => {
           if(resData.head.rtn_msg.Code == "000"){
             msg.value = resData.body.message;
             pubvisible.value = true;
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -349,7 +348,7 @@ const cyConfirm = () => {
     if(resData.head.rtn_msg.Code == "000"){
       msg.value = resData.body.message;
       pubvisible.value = true;
-    }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+    }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -381,7 +380,7 @@ const prtwszmFunc = (item : any) => {
         fileType:"jpg"
       }
       router.push({ name: 'picture', params: { data: JSON.stringify(obj) }});
-    }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+    }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -420,7 +419,7 @@ onMounted(async ()=>{
     try {
       let token = await getToken();
       if(token.ok == "N"){
-        if(token.code == "999"){
+        if(token.code == "9999"){
           yzcstext.value = token.msg;
           yzcsvisibel.value = true;
         }else{

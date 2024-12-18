@@ -8,7 +8,7 @@ import httpRequestb from '../../../utils/byshttp';
 import { useRouter } from 'vue-router';
 
     const newGetCxjmyb = (num) => {
-      var taxML = {"actionName":"Yhs","methodName":"WDYY_DB","nsrsbh":"91420104MA4F5F6D0T","limit":"5","sjhm":"","zjhm":"","blzt":"2,1,0,-1,-2"}
+      var taxML = {"actionName":"Yhs","methodName":"WDYY_DB","nsrsbh":nsrsbh.value,"limit":"5","sjhm":"","zjhm":"","blzt":"2,1,0,-1,-2"}
       if(num == 1){
         taxML["page"] = num;
       }else{
@@ -20,10 +20,8 @@ import { useRouter } from 'vue-router';
           json:decryptedData,
           a:"138589469db65ee29e1acb7a8c43087f"
         } 
-        console.log(data)
         httpRequestb.post('',dataval).then((res)=>{
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
-          console.log(resData)
           if(resData != null && resData != ''){
             var data = resData.data;
             var now = new Date();
@@ -61,8 +59,10 @@ import { useRouter } from 'vue-router';
                 cxList.value = cxList.value.concat(data);
               }
               pageSize.value++
+            }else{
+              cxList.value = [];
             }
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -101,6 +101,7 @@ import { useRouter } from 'vue-router';
     const yzcsvisibel = ref(false);
     const yzcstext = ref("");
     const delitem : any = ref({});
+    const nsrsbh : any = ref(null);
     const jkztArr = [
 						{
 							label:"缴款成功",
@@ -150,10 +151,15 @@ import { useRouter } from 'vue-router';
     };
     
   const yyAgain = (item : any) => {
-    router.push({name : "yjyy" , params : { data : JSON.stringify(item)}})
+    let obj = {
+      type:"zcyy",
+      ...item
+    }
+    router.push({name : "yjyy" , params : { data : JSON.stringify(obj)}})
   }
 
   const gotoYYdetail = (id : any) => {
+    console.log(cxList.value)
     for(var i in cxList.value){
       if(cxList.value[i].C_ID == id){
 			 router.push({name:"detail" , params : { data : JSON.stringify(cxList.value[i])}})
@@ -173,7 +179,7 @@ import { useRouter } from 'vue-router';
   }
 
   const delet = () => {
-    var taxML = {"actionName":"wsyy","methodName":"deleteYyInfo","nsrsbh":"91420104MA4F5F6D0T","uuid": delitem.value.C_UUID};
+    var taxML = {"actionName":"wsyy","methodName":"deleteYyInfo","nsrsbh":nsrsbh.value,"uuid": delitem.value.C_UUID};
      var data = getReqInfo("com.nsfw.itbys",{taxML : taxML}); 
     const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
@@ -197,7 +203,7 @@ import { useRouter } from 'vue-router';
               jktext.value = resData.head.rtn_msg.Message;
               showjkmsg.value = true;
             }
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -220,6 +226,18 @@ import { useRouter } from 'vue-router';
   onMounted(async()=>{
     try {
       let token = await getToken();
+      if(token.ok == "N"){
+        if(token.code == "9999"){
+          yzcstext.value = token.msg;
+          yzcsvisibel.value = true;
+        }else{
+          jktext.value = token.msg;
+          showjkmsg.value = true;
+        }
+      }else{
+        let exinfo = JSON.parse(token.extInfo)
+        nsrsbh.value = exinfo.nsrsbh;
+      }
       // 这里可以使用 dlinfo 的值
     } catch (error) {
       console.error('获取 token 出错：', error);
@@ -232,7 +250,7 @@ import { useRouter } from 'vue-router';
   <div>
     <t-list @scroll="onScroll">
       <div class="newDiv">
-				<div style="width:90%" v-for="item in cxList" :key="item.C_ID" @click="gotoYYdetail(item.C_ID)">
+				<div style="width:90%" v-for="item in cxList" :key="item.C_ID">
           <tdesign-demo-block title="组件类型" summary="左滑动操作">
           <t-swipe-cell style="width:100%" ref="cell1">
             <div class="newcenter">
@@ -240,11 +258,11 @@ import { useRouter } from 'vue-router';
                 {{item.C_BLZT}}
               </div>
               <div>
-                <div class="title">{{item.C_YYDT_MC}}</div>
+                <div class="title" @click="gotoYYdetail(item.C_ID)">{{item.C_YYDT_MC}}</div>
                 <t-divider />
-                <div class="blueblock">{{item.C_YWLX_MC}}</div>
-                <div>预约时间：{{item.C_YYRQ}} {{item.C_YYSJ}}<span style="margin-left:10px;" v-if="item.C_BLZT==-2" class="colr">(已超时)  </span></div>
-                <div>
+                <div class="blueblock" @click="gotoYYdetail(item.C_ID)">{{item.C_YWLX_MC}}</div>
+                <div @click="gotoYYdetail(item.C_ID)">预约时间：{{item.C_YYRQ}} {{item.C_YYSJ}}<span style="margin-left:10px;" v-if="item.C_BLZT==-2" class="colr">(已超时)  </span></div>
+                <div @click="gotoYYdetail(item.C_ID)">
                   地址：{{item.C_DIZ}}
                 </div>
                 <t-divider />
@@ -260,6 +278,14 @@ import { useRouter } from 'vue-router';
         </tdesign-demo-block>
           
 				</div>
+        <div class="footdiv" v-if="cxList.length < 1">
+          <div class="foot">
+            <t-result theme="error" class="space" />
+            <div>
+              未查询到您要查询的数据！
+            </div>
+          </div>
+        </div>
         <div class="zwsj" v-if="zwsj">
           暂无更多数据
         </div>
@@ -390,5 +416,23 @@ import { useRouter } from 'vue-router';
 .zwsj{
     text-align: center;
     padding: 10px;
+  }
+.footdiv{
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+  .foot{
+    width: 90%;
+    display: flex;
+    margin-top: 20px;
+    padding: 20px 0 ;
+    flex-direction: column;
+    align-items: center;
+    background-color: #fff;
+    border-radius: 8px;
+  }
+  .foot div{
+    margin-top: 20px;
   }
 </style>

@@ -52,7 +52,7 @@
       <t-input v-model="fsxm" borderless readonly></t-input>
     </t-form-item>
     <div class="row">
-      <t-button class="tbtn" size="large" theme="primary" block @click="sb">申报</t-button>
+      <t-button class="tbtn" size="large" shape="round" block @click="sb">申报</t-button>
     </div>
   </t-form>
    <t-dialog
@@ -150,7 +150,7 @@ import { useRouter } from 'vue-router';
       console.log(resData)
       if(resData.head.rtn_msg.Code == "000"){
         zsdszArr.value = renameLabelToText(resData.body.dwcj);
-      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+      }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -210,7 +210,7 @@ import { useRouter } from 'vue-router';
       if(resData.head.rtn_msg.Code == "000"){
         qrvisible.value = true;
         msg.value = resData.body.sbxxs;
-      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+      }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -254,7 +254,7 @@ import { useRouter } from 'vue-router';
     try {
       let token = await getToken();
       if(token.ok == "N"){
-        if(token.code == "999"){
+        if(token.code == "9999"){
           yzcstext.value = token.msg;
           yzcsvisibel.value = true;
         }else{

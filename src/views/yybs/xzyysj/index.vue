@@ -67,7 +67,7 @@
     >
     </t-dialog>
     <div class="row">
-      <t-button class="tbtn" size="large" theme="primary" block @click="next">下一步</t-button>
+      <t-button class="tbtn" size="large" shape="round" block @click="next">下一步</t-button>
     </div>
   </div>
 </template>
@@ -137,7 +137,7 @@ const sfzhConfirm = (val: string[], context: number[]) => {
 }
 
 const getSmrzxx = () => {
-  var taxML = {"actionName":"wsyy","methodName":"zjhmXlk","nsrsbh":"91420104MA4F5F6D0T","djxh":"10214201000000443767"};
+  var taxML = {"actionName":"wsyy","methodName":"zjhmXlk","nsrsbh":nsrsbh.value,"djxh":djxh.value};
   var data = getReqInfo("com.nsfw.itbys",{taxML : taxML}); 
   const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
@@ -162,7 +162,7 @@ const getSmrzxx = () => {
               sfzhArr.value = zjhmXlk;
               getYysj()
             }
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -223,7 +223,7 @@ const getYysj = () => {
               //暂无可预约时间,返回
               router.back();
             }
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -282,7 +282,7 @@ const sendyzm = () => {
             }else{
               Toast(data.info)
             }
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -383,7 +383,7 @@ const next = () => {
             }else{
               Toast(data.info)
             }
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -397,7 +397,7 @@ const next = () => {
 onMounted(async ()=>{
   let token = await getToken();
       if(token.ok == "N"){
-        if(token.code == "999"){
+        if(token.code == "9999"){
           yzcstext.value = token.msg;
           yzcsvisibel.value = true;
         }else{
@@ -405,8 +405,9 @@ onMounted(async ()=>{
           showjkmsg.value = true;
         }
       }else{
-        djxh.value = token.djxh;
-        nsrsbh.value = token.nsrsbh;
+        let exinfo = JSON.parse(token.extInfo)
+        djxh.value = exinfo.djxh;
+        nsrsbh.value = exinfo.nsrsbh;
       }
     getSmrzxx();
   })

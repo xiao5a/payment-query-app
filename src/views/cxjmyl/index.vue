@@ -38,7 +38,7 @@ import { useRouter,useRoute } from 'vue-router';
         value:item.jfdc,
         je:item.jfdcje
       }));
-    }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+    }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -86,7 +86,7 @@ import { useRouter,useRoute } from 'vue-router';
       if(resData.head.rtn_msg.code == "000"){
         wxts.value = resData.body.message;
         wxtsvisibel.value = true;
-      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+      }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -132,7 +132,7 @@ import { useRouter,useRoute } from 'vue-router';
         },500)
         let params = { url: resData.body.payurl, title:"城乡居民养老缴费" } 
         SMGNativeJS.commonuseTypes.openView(params,(type, result, error) => {})
-      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+      }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -185,7 +185,7 @@ import { useRouter,useRoute } from 'vue-router';
         if(resData.head.rtn_msg.reason){
           jktext.value = resData.head.rtn_msg.reason;
           showjkmsg.value = true;
-        }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+        }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -319,7 +319,7 @@ import { useRouter,useRoute } from 'vue-router';
     try {
       let token = await getToken();
       if(token.ok == "N"){
-        if(token.code == "999"){
+        if(token.code == "9999"){
           yzcstext.value = token.msg;
           yzcsvisibel.value = true;
         }else{
@@ -463,16 +463,13 @@ import { useRouter,useRoute } from 'vue-router';
       :close-on-overlay-click="false"
     >
     </t-dialog>
-    <div class="row" v-show="ybxxList">
-      <t-button size="large" theme="primary" block @click="jk">缴款</t-button>
+    <div class="tbtndiv" v-show="ybxxList">
+      <t-button class="tbtn" shape="round" size="large" block @click="jk">缴款</t-button>
     </div>
   </div>
 </template>
 
 <style scoped>
-  .row{
-    margin-top: 20px;
-  }
   .cellt{
     width:40%
   }

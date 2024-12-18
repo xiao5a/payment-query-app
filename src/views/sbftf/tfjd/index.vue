@@ -20,7 +20,7 @@ import { useRouter,useRoute } from 'vue-router';
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
             cxList.value = resData.body.page_info.items;
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -48,7 +48,7 @@ import { useRouter,useRoute } from 'vue-router';
               jktext.value = "暂无退费数据";
               showjkmsg.value = true;
             }
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -73,7 +73,7 @@ import { useRouter,useRoute } from 'vue-router';
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
             cxList.value = resData.body.cxjmSbtfxxList;
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;

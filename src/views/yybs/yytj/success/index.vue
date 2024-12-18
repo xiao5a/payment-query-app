@@ -24,7 +24,7 @@ import { useRouter,useRoute } from 'vue-router';
   <div class="row">
     <img src="../../../../assets/successicon.png" alt="">
     <div class="button-group">
-      <t-button class="tbtn" theme="primary" type="submit" size="large" @click="know">我知道了</t-button>
+      <t-button class="tbtn" shape="round" type="submit" size="large" @click="know">我知道了</t-button>
     </div>
   </div>
   <t-dialog

@@ -25,7 +25,7 @@ import { useRouter,useRoute } from 'vue-router';
         label:item.text,
         value:item.value
       }));
-    }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+    }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -63,7 +63,7 @@ import { useRouter,useRoute } from 'vue-router';
         jfnd.value = resData.body.jflxBodies[0].lxdm;
         jfndValue.value = resData.body.jflxBodies[0].lxmc;
         getNewCbxx()
-      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+      }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -112,7 +112,7 @@ import { useRouter,useRoute } from 'vue-router';
         cbxxList.value = resData.body.grcbxxList;
         grinfo.value = resData.body.grinfo;
         uuid.value = cbxxList.value[0].uuid;
-      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+      }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -166,7 +166,7 @@ import { useRouter,useRoute } from 'vue-router';
         if(rybh && sbjbjgdm){
 					uuid.value = resData.body.grcbxxList[0].uuid;
 				}
-      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+      }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -257,7 +257,7 @@ import { useRouter,useRoute } from 'vue-router';
              }
 						 router.push({ name: 'lhjyjf', params: { data: JSON.stringify(obj) } });
 					}
-      }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+      }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -409,7 +409,7 @@ import { useRouter,useRoute } from 'vue-router';
                   jktext.value = resData.body.wxts;
                   showjkmsg.value = true;
 								}
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -425,7 +425,7 @@ import { useRouter,useRoute } from 'vue-router';
      try {
       dlInfo.value = await getToken();
       if(dlInfo.value.ok == "N"){
-        if(dlInfo.value.code == "999"){
+        if(dlInfo.value.code == "9999"){
           yzcstext.value = dlInfo.value.msg;
           yzcsvisibel.value = true;
         }else{
@@ -505,8 +505,8 @@ import { useRouter,useRoute } from 'vue-router';
         </t-radio-group>
       </t-list>
     </t-list>
-    <div class="row" v-if="cbxxList.length > 0">
-      <t-button size="large" theme="primary" block @click="next">下一步</t-button>
+    <div class="tbtndiv" v-if="cbxxList.length > 0">
+      <t-button size="large" class="tbtn" shape="round" block @click="next">下一步</t-button>
     </div>
     </div>
     <t-popup v-model="jfxzState.show" placement="bottom">
@@ -560,9 +560,6 @@ import { useRouter,useRoute } from 'vue-router';
 </template>
 
 <style scoped>
-  .row{
-    margin-top: 20px;
-  }
 
 .list{
   padding: 10px;

@@ -15,7 +15,7 @@ import { useRouter } from 'vue-router';
         router.push({ name: 'wdyy'});
     }else if(id == 'yjyy'){
       let obj = {
-        rukou:true
+        type:"rukou"
       }
        router.push({ name: 'yjyy' , params : { data : JSON.stringify(obj)} });
     }

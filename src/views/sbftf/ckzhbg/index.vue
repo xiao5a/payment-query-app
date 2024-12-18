@@ -30,7 +30,7 @@ import { useRouter,useRoute } from 'vue-router';
 			      }else{
               ckzhvisible.value = true;
 			      }
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -64,7 +64,7 @@ import { useRouter,useRoute } from 'vue-router';
 			      }else{
               ckzhvisible.value = true;
 			      }
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -98,7 +98,7 @@ import { useRouter,useRoute } from 'vue-router';
 			      }else{
               ckzhvisible.value = true;
 			      }
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -168,7 +168,7 @@ import { useRouter,useRoute } from 'vue-router';
           <p class="newli"><span>银行账号:</span><span>{{item.yhzh}}</span></p>
           <p class="newli"><span>开户银行所在地:</span><span>{{item.xzqhMc}}</span></p>
           <div class="button-group">
-            <t-button class="tbtn" theme="primary" type="submit" size="large" @click="sure(item)">确认</t-button>
+            <t-button class="tbtn" shape="round" type="submit" size="large" @click="sure(item)">确认</t-button>
           </div>
 	  	</div>
 	  </div>
@@ -185,7 +185,7 @@ import { useRouter,useRoute } from 'vue-router';
           <p class="newli"><span>有效期起:</span><span>{{item.yxqq}}</span></p>
           <p class="newli"><span>有效期止:</span><span>{{item.yxqz}}</span></p>
           <div class="button-group">
-            <t-button class="tbtn" theme="primary" type="submit" size="large" @click="sure(item)">确认</t-button>
+            <t-button class="tbtn" shape="round" type="submit" size="large" @click="sure(item)">确认</t-button>
           </div>
 	  	</div>
 	  </div>
@@ -200,7 +200,7 @@ import { useRouter,useRoute } from 'vue-router';
           <p class="newli"><span>银行账号:</span><span>{{item.yhzh}}</span></p>
           <p class="newli"><span>开户银行所在地:</span><span>{{item.xzqhMc}}</span></p>
           <div class="button-group">
-            <t-button class="tbtn" theme="primary" type="submit" size="large" @click="sure(item)">确认</t-button>
+            <t-button class="tbtn" shape="round" type="submit" size="large" @click="sure(item)">确认</t-button>
           </div>
 	  	</div>
 	  </div>

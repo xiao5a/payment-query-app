@@ -32,7 +32,7 @@ import { useRouter,useRoute } from 'vue-router';
                 jktext.value = "未查询到登记信息";
               showjkmsg.value = true;
             }
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -61,7 +61,7 @@ import { useRouter,useRoute } from 'vue-router';
                 jktext.value = "未查询到登记信息";
               showjkmsg.value = true;
             }
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -99,7 +99,7 @@ import { useRouter,useRoute } from 'vue-router';
     try {
       token.value =  await getToken();
       if(token.ok == "N"){
-        if(token.code == "999"){
+        if(token.code == "9999"){
           yzcstext.value = token.msg;
           yzcsvisibel.value = true;
         }else{
@@ -130,7 +130,7 @@ import { useRouter,useRoute } from 'vue-router';
 		  <p class="newli"><span>申报机构名称:</span><span>{{item.sbjgMc}}</span></p>
           <p class="newli"><span>申报机构代码:</span><span>{{item.sbjgDm}}</span></p>
           <div class="button-group">
-            <t-button class="tbtn" theme="primary" type="submit" size="large" @click="sure(item)">确认</t-button>
+            <t-button class="tbtn" shape="round" type="submit" size="large" @click="sure(item)">确认</t-button>
           </div>
 	  	</div>
 	  </div>
@@ -144,7 +144,7 @@ import { useRouter,useRoute } from 'vue-router';
 		  <p class="newli"><span>经办机构:</span><span>{{item.sbjbjgMc}}</span></p>
           <p class="newli"><span>征收项目名称:</span><span>{{item.zsxmmc}}</span></p>
           <div class="button-group">
-            <t-button class="tbtn" theme="primary" type="submit" size="large" @click="sure(item)">确认</t-button>
+            <t-button class="tbtn" shape="round" type="submit" size="large" @click="sure(item)">确认</t-button>
           </div>
 	  	</div>
 	  </div>

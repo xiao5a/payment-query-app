@@ -149,12 +149,16 @@
         <t-input v-model="yhYyWdMc" borderless readonly @click="showKhYhSheet = true"
                  placeholder="请选择开户银行"></t-input>
       </t-form-item>
-      <t-action-sheet
-          v-model="showKhYhSheet"
-          :items="khYhList"
-          @selected="selectKhYh"
-          @cancel="showKhYhSheet = false"
-      />
+      <t-popup v-model="showKhYhSheet" placement="bottom">
+        <t-search placeholder="输入银行名称筛选" @change="onChange"></t-search>
+        <t-picker
+            :columns="khYhList"
+            @confirm="selectKhYh"
+            @cancel="showKhYhSheet = false"
+        >
+          <template #option="item">{{ item.label }}</template>
+        </t-picker>
+      </t-popup>
       <t-form-item label="账户名称" name="zhMc" labelWidth="6rem" requiredMark>
         <t-input v-model="zhMc" borderless placeholder="请输入账户名称"></t-input>
       </t-form-item>
@@ -320,6 +324,8 @@ export default {
       yhYeWdDmbList: reactive([]),
       showyhHbSheet: ref(false),
       khYhList: reactive([]),
+      khYhListNew: reactive([]),
+      khYhListOld: reactive([]),
       hbBzDmbList: reactive([]),
       showhbBzSheet: ref(false),
       czlxDmbList: reactive([]),
@@ -455,8 +461,6 @@ export default {
         }
       }
       this.yhHbDmbIdx = this.yhHbDmbIndex.map((item: any) => item.index);
-      console.log(this.yhHbDmbIdx)
-      console.log(this.yhHbDmbIndex)
     },
     // 在行政区划中增加label适应tdesign
     convertXzQh(xzQhDmList: any) {
@@ -490,8 +494,10 @@ export default {
     changeKey(reqList: any) {
       let list = reqList;
       for (let index = 0; index < reqList.length; index++) {
-        list[index].mc = reqList[index].MC
-        list[index].dm = reqList[index].DM
+        // list[index].mc = reqList[index].MC
+        // list[index].dm = reqList[index].DM
+        list[index].label = reqList[index].MC
+        list[index].value = reqList[index].DM
       }
       return list;
     },
@@ -500,7 +506,10 @@ export default {
         this.alertDig('请填写经办人!')
         return false;
       }
-
+      if (!cssApp.isChineseAndLetters(this.ckZhBgVo.jbr)) {
+        this.alertDig('经办人信息填写有误,请核对后重试!')
+        return false;
+      }
       if (!cssApp.checkObjValue(this.ckZhBgVo.bgRq1)) {
         this.alertDig('请填写报告日期!')
         return false;
@@ -592,12 +601,11 @@ export default {
       this.yhHbMc = mc;
       this.yhHbDm = dm;
       this.jdInitData(true);
-    }, selectKhYh(item: any) {
+    }, selectKhYh(value: any, context: any) {
       this.showKhYhSheet = false;
-      this.yhYyWdMc = item.MC;
-      this.yhYyWdDm = item.DM;
+      this.yhYyWdMc = context.label;
+      this.yhYyWdDm = value;
     }, xzqhConfirmAfter(value: any, options: any) {
-      console.log(value);
       let index = options.length;
       if (1 == index) {
         this.xzQhSzMc = options[0].text;
@@ -620,6 +628,7 @@ export default {
           cssApp.clearToast();
           if (res.success) {
             this.khYhList = this.changeKey(this.getListName(this.yhYeWdDmbList, res.repData.yhYeWdDmbList));
+            this.khYhListOld = this.khYhList;
             if (resetFlag) {
               this.yhYyWdMc = "";
               this.yhYyWdDm = "";
@@ -820,6 +829,11 @@ export default {
         this.alertDig('请填写账号!')
         return false;
       }
+      if (!cssApp.isNumeric(this.yhZh)) {
+        this.alertDig('银行账号填写有误，请核对后重试!')
+        return false;
+      }
+
       if (!cssApp.checkObjValue(this.bz4)) {
         this.alertDig('请填写币种!')
         return false;
@@ -861,7 +875,17 @@ export default {
     },
     collapseChange(val: any) {
       this.collapseValue = val;
-    }
+    },
+    onChange(val: any) {
+      this.khYhListNew = [];
+      this.khYhList = this.khYhListOld;
+      for (let i = 0; i < this.khYhList.length; i++) {
+        if (this.khYhList[i].name.includes(val)) {
+          this.khYhListNew.push(this.khYhList[i]);
+        }
+      }
+      this.khYhList = this.khYhListNew;
+    },
   }
 }
 

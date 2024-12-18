@@ -29,6 +29,7 @@ import { useRouter,useRoute } from 'vue-router';
             console.log(resData)
             if(resData.head.rtn_msg.Code == "000"){
               key.value = resData.body.yzm
+              Toast("短信已发送成功，请查收");
             }else{
               jktext.value = resData.head.rtn_msg.Message;
               showjkmsg.value = true;
@@ -49,7 +50,8 @@ import { useRouter,useRoute } from 'vue-router';
             console.log(resData)
             if(resData.head.rtn_msg.Code == "000"){
               key.value = resData.body.yzm
-            }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+              Toast("短信已发送成功，请查收");
+            }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -76,17 +78,13 @@ import { useRouter,useRoute } from 'vue-router';
     }
 
     const gotf = () => {
-      
       if(!yzm.value){
         jktext.value = "请输入验证码";
               showjkmsg.value = true;
         return;
       }
-      if(yzm.value != key.value){
-        jktext.value = "输入验证码不正确";
-              showjkmsg.value = true;
-        return;
-      }
+      sftf.value = true;
+      tval.value = 'tbtna';
       if(propData.type == "lh"){
         let tflist = propData.ybktfxq.map((item)=>({
 		    	skssqq:item.skssqq,
@@ -113,11 +111,10 @@ import { useRouter,useRoute } from 'vue-router';
          httpRequest.post('',dataval).then((res)=>{
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
-          if(resData.head.rtn_msg.Code == "000"){
+          if(resData.head.rtn_msg.code == "000"){
               //退费成功
               tfvisible.value = true;
-              router.go(-4)
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -149,7 +146,6 @@ import { useRouter,useRoute } from 'vue-router';
 					yzm:yzm.value
         }
         var data = getReqInfo("HB.QT.MDZSWJ.DZSWJ1CZ.CXJMTFSQ",obj);
-        console.log(JSON.stringify(data))
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
@@ -158,10 +154,10 @@ import { useRouter,useRoute } from 'vue-router';
          httpRequest.post('',dataval).then((res)=>{
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
-          if(resData.head.rtn_msg.Code == "000"){
+          if(resData.head.rtn_msg.code == "000"){
               //退费成功
               tfvisible.value = true;
-          }else if(resData.head.rtn_msg.code == "999" || resData.head.rtn_msg.Code == "999"){
+          }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
@@ -195,9 +191,12 @@ import { useRouter,useRoute } from 'vue-router';
     const jktext = ref("");
     const yzcsvisibel = ref(false);
     const yzcstext = ref("");
+    const yddh = ref("13207137787");
+    const sftf = ref(false);
+    const tval = ref('tbtn')
 
   onMounted(()=>{
-      console.log(propData)
+      // console.log(propData)
   })
 </script>
 
@@ -241,7 +240,7 @@ import { useRouter,useRoute } from 'vue-router';
     >
     </t-dialog>
     <div class="row">
-      <t-button class="tbtn" size="large" theme="primary" block @click="gotf">退费</t-button>
+      <t-button  :class="tval" shape="round" size="large" :disabled="sftf" block @click="gotf">退费</t-button>
     </div>
   </div>
 </template>
@@ -254,5 +253,9 @@ import { useRouter,useRoute } from 'vue-router';
   }
   .tbtn{
     width: 90%;
+  }
+  .tbtna{
+    width: 90%;
+    background-color: #aaa!important;
   }
 </style>
