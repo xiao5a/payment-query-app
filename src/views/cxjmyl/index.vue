@@ -28,11 +28,6 @@ import { useRouter,useRoute } from 'vue-router';
         value:item.value
       }));
       bjxx.value = resData.body.bjxx;
-      nsxq.value = resData.body.bjxx?.bjnd.toString();//"2019,2010,2011,2012,2013,2015,2016,2017,2018,2020";//
-      bjnsOptions.value = resData.body.bjxx?.bjnd.map((item,index)=>({
-        label:index + 1,
-        value:index + 1
-      }));
       jfdcOptions.value = resData.body.dcxx.map((item,index)=>({
         label:item.jfdcMc,
         value:item.jfdc,
@@ -61,7 +56,7 @@ import { useRouter,useRoute } from 'vue-router';
 				Toast("请选择缴费类型")
 				return
 			}
-			if(jflxValue.value != "01"){
+			if(jflxValue.value != "01" && jflxValue.value != "03"){
 				if(!bjnsValue.value){
 					Toast("请选择补缴年数")
 					return
@@ -112,8 +107,10 @@ import { useRouter,useRoute } from 'vue-router';
 				"jflx":jflxValue.value,
 				"jfdc":jfdcValue.value,
       }
-    if(jflxValue.value != "01"){
+    if(jflxValue.value == "02"){
       obj['bjns'] = bjnsValue.value
+    }else if(jflxValue.value == "03"){
+      obj['bjns'] = ycxbjns.value
     }
     var data = getReqInfo("HB.QT.GRSBZS.DZSWJ1CZ.CXYL1TDBC",obj);
     const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
@@ -125,6 +122,7 @@ import { useRouter,useRoute } from 'vue-router';
     httpRequest.post('',dataval).then((res)=>{
       var resData = JSON.parse(sm4Util.decryptData_ECB(res));
       if(resData.head.rtn_msg.code == "000"){
+        xskg.value = true;
         zsxmdm.value = resData.body.zsxmDm;
         sessionStorage.setItem("zfurl",resData.body.payurl)
         setTimeout(()=>{
@@ -176,7 +174,6 @@ import { useRouter,useRoute } from 'vue-router';
             jfzje:jfzje.value
           }
           router.push({name:"zfcg",params:{data:JSON.stringify(arr)}})
-					// pageUtils.openNewWindow("/buss/a1zrr/llxy/zfcg.html",{"dzsphm":vm.dzsphm,"zsxmdm":vm.zsxmdm,"jfje":vm.jfzje})
 				}else{
           jktext.value = resData.head.rtn_msg.reason;
           showjkmsg.value = true;
@@ -239,6 +236,7 @@ import { useRouter,useRoute } from 'vue-router';
   const zsxmdm = ref(null);
   const dzsphm = ref(null);
   const sfzfvisibel = ref(false);
+  const xskg = ref(false);//点击支付后选择缴费年度和年数的开关，点了缴费就不能再选择
 
   const cityState = reactive({
     show: false,
@@ -269,6 +267,15 @@ import { useRouter,useRoute } from 'vue-router';
     bjnsValue.value = null;
     jfje.value = null;
     jfzje.value = 0;
+    if(jflxValue.value == "02"){
+      nsxq.value = bjxx.value.bjnd.toString();
+      bjnsOptions.value = bjxx.value.bjnd.map((item,index)=>({
+        label:index + 1,
+        value:index + 1
+      }));
+    }else{
+      nsxq.value = null;
+    }
     if(jflxValue.value == "03"){
       ycxbjns.value = ybxxList.value[0].bjxx.ycxbjnd.length;
     }else{
@@ -366,7 +373,11 @@ import { useRouter,useRoute } from 'vue-router';
           <span class="cellt">缴费名称：</span>
           <span class="cell">{{ element.zspmmc }}</span>
         </t-cell>
-        <t-cell align="middle" arrow @click="cityState.show = true">
+        <t-cell align="middle" arrow @click="cityState.show = true"  v-if="xskg == false">
+          <span class="cellt">缴费类型：</span>
+          <span class="cell">{{ jflx }}</span>
+        </t-cell>
+        <t-cell align="middle" v-if="xskg == true">
           <span class="cellt">缴费类型：</span>
           <span class="cell">{{ jflx }}</span>
         </t-cell>
@@ -374,15 +385,23 @@ import { useRouter,useRoute } from 'vue-router';
           <div class="cellt">年数详情：</div>
           <div class="cell">{{ nsxq }}</div>
         </t-cell>
-         <t-cell align="middle" arrow @click="bjnsState.show = true" v-if="jflxValue == '02'">
+         <t-cell align="middle" arrow @click="bjnsState.show = true" v-if="jflxValue == '02' && xskg == false">
           <span class="cellt">补缴年数：</span>
           <span class="cell">{{ bjns }}</span>
         </t-cell>
-        <t-cell align="middle" arrow @click="bjnsState.show = true" v-if="jflxValue == '03'">
+         <t-cell align="middle" v-if="jflxValue == '02' && xskg == true">
+          <span class="cellt">补缴年数：</span>
+          <span class="cell">{{ bjns }}</span>
+        </t-cell>
+        <t-cell align="middle" v-if="jflxValue == '03'">
           <span class="cellt">补缴年数：</span>
           <span class="cell">{{ ycxbjns }}</span>
         </t-cell>
-         <t-cell align="middle" arrow @click="chooseJfdc">
+         <t-cell align="middle" arrow @click="chooseJfdc"  v-if="xskg == false">
+          <span class="cellt">缴费档次：</span>
+          <span class="cell">{{ jfdc }}</span>
+        </t-cell>
+        <t-cell align="middle"  v-if="xskg == true">
           <span class="cellt">缴费档次：</span>
           <span class="cell">{{ jfdc }}</span>
         </t-cell>

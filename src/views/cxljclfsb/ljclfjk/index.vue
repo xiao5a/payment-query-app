@@ -76,7 +76,11 @@
             </div>
         </t-radio-group>
       </div>
-      <t-dialog
+      <div class="button-group">
+        <t-button class="tbtn" shape="round" type="submit" size="large" @click="gotoJk">确认缴款</t-button>
+      </div>
+    </t-popup>
+    <t-dialog
       v-model:visible="showjkmsg"
       :content="jktext"
       confirm-btn="确定"
@@ -98,10 +102,6 @@
       :close-on-overlay-click="false"
     >
     </t-dialog>
-      <div class="button-group">
-        <t-button class="tbtn" shape="round" type="submit" size="large" @click="gotoJk">确认缴款</t-button>
-      </div>
-    </t-popup>
 </template>
 <script lang="ts" setup>
 import { onMounted, ref, reactive } from 'vue'
@@ -198,9 +198,6 @@ const gotoJk = () => {
 		        "pzxh":propData.msg.pzxh,
 						"jkfs":radio.value
 					};
-          // if(radio.value == "dsfwx"){
-          //   obj["jkfs"] = "dsfunion"
-          // }
   var data = getReqInfo("HB.JK.MDZSWJ.DZSWJ1CZ.PAYPARAMFORZJ",obj); 
   console.log(JSON.stringify(data))
   const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
@@ -220,13 +217,6 @@ const gotoJk = () => {
               };
               SMGNativeJS.commonuseTypes.openApp(params, (type, result, error) => {});
             }else if(radio.value == "dsfwx"){
-              // let routPath = "gt4://taxapp/share/wxsdk/openMini"; //APP拉起微信小程序路由
-              // let data = {
-              //      userName: "gh_8495e258ddff",//固定值，政务缴费助手小程序id
-              //      path: "pages/index/index?code=" + resData.body.taxML.taxinfo, //code值需进行uriencode处理
-              //      miniProgramType: 0 //小程序类型 
-              // }
-              // SMGNativeJS.commonuseTypes.nativeRouter(routPath,data,(type,result,error)=>{})
               const params = {
                 PackageScheme: '',
                 APPURL: resData.body.taxML.taxinfo
@@ -246,7 +236,7 @@ const gotoJk = () => {
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
         }else{
-            jktext.value = resData.head.rtn_msg.message;
+            jktext.value = resData.head.rtn_msg.reason;
             showjkmsg.value = true;
           }
         })
@@ -263,6 +253,7 @@ const zuofConfirm = () => {
 		"tab":"T_SB_FSLJCLF"
   }
   var data = getReqInfo("HB.SB.BASE.DZSWJ1CZ.SBZF",obj); 
+  console.log(data)
   const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
@@ -270,7 +261,7 @@ const zuofConfirm = () => {
         }  
          httpRequest.post('',dataval).then((res)=>{
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
-          console.log(JSON.stringify(resData.head.rtn_msg))
+          console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
             msg.value = resData.body.tsxx;
             pubvisible.value = true;
@@ -280,7 +271,7 @@ const zuofConfirm = () => {
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
             yzcsvisibel.value = true;
         }else{
-           zftext.value = resData.head.rtn_msg.message;
+           zftext.value = resData.head.rtn_msg.reason;
             zffhvisibel.value = true;
           }
         })

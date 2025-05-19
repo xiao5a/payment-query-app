@@ -191,6 +191,7 @@ const getXX = () => {
 			"ZZRQ": ssqz.value
   }
   var data = getReqInfo("com.neusoft.fs.getfssbxx",obj); 
+    console.log(data)
    const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
@@ -255,13 +256,6 @@ const gotoJk = () => {
               };
               SMGNativeJS.commonuseTypes.openApp(params, (type, result, error) => {});
             }else if(radio.value == "dsfwx"){
-              // let routPath = "gt4://taxapp/share/wxsdk/openMini"; //APP拉起微信小程序路由
-              // let data = {
-              //      userName: "gh_8495e258ddff",//固定值，政务缴费助手小程序id
-              //      path: "pages/index/index?code=" + resData.body.taxML.taxinfo, //code值需进行uriencode处理
-              //      miniProgramType: 0 //小程序类型 
-              // }
-              // SMGNativeJS.commonuseTypes.nativeRouter(routPath,data,(type,result,error)=>{})
               const params = {
                 PackageScheme: '',
                 APPURL: resData.body.taxinfo
@@ -337,6 +331,7 @@ const cyConfirm = () => {
 		"zblsh": grljclfjk.value.zblsh
 	};
   var data = getReqInfo("com.neusoft.fs.fsunionPaycyjkzt",obj); 
+  console.log(data)
   const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
   const dataval = {
     json:decryptedData,

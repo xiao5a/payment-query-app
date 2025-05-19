@@ -192,7 +192,6 @@ import { useRouter,useRoute } from 'vue-router';
 			}
 		})
     let obj = {"zsxmdm":jfxzValue.value,"xm":dlInfo.value.nsrmc,"zjhm":dlInfo.value.nsrsbh,"zjlx":dlInfo.value.sfzjlx,"rybh":cbxxArr[0].sbbm,"tcqdm":cbxxArr[0].tcqbm};
-    // let obj = {"zsxmdm":jfxzValue.value,"xm":"刘胜","zjhm":"420104199603242413","zjlx":"201","rybh":cbxxArr[0].sbbm,"tcqdm":cbxxArr[0].tcqbm};
     if(propData.type == "dj"){
       obj["xh"] = xh.value
     }
@@ -380,10 +379,6 @@ import { useRouter,useRoute } from 'vue-router';
 
    const getLhcfxx = () => {
          let obj = {
-            // "zjhm":"42102219941110062X",
-			      // "xm":"周敏",
-			      // "zjlx":"201",
-			      // "djxh":"20124200920055298995"
 			      "djxh":dlInfo.value.djxh
          }
          if(propData.type == "dj"){
@@ -551,9 +546,6 @@ import { useRouter,useRoute } from 'vue-router';
 				</p>
 				<p>
 					2.社保年度：社保年度为每年的7月份至次年6月份为一个社会保障缴费年度。
-				</p>
-				<p v-show="jfxzValue == '10201'">
-					3.根据社保费缓缴政策规定，允许参保人员在2024年6月30日前缴纳属期为2022年7月至2023年6月的"灵活就业人员养老保险"社保费。
 				</p>
 			</div>
   </div>

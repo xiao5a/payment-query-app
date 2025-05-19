@@ -139,6 +139,7 @@ import { useRouter } from 'vue-router';
 
   const initfszsdwData = () => {
     var data = getReqInfo("com.neusoft.login.dwcj",{"query_id" : "glql"}); 
+    console.log(data)
       const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
     const dataval = {
       json:decryptedData,

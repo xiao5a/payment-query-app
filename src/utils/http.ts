@@ -2,6 +2,7 @@ import axios from 'axios';
 import { sm4Util  } from './sm4.js';
 import { default as SMGNativeJS } from './gt4native.js'
 import { showLoading , closeLoading} from './common.js'
+import { Toast } from 'tdesign-mobile-vue';
 
 const instance = axios.create({
     baseURL: '/vit', // 设置基础的 API 地址
@@ -38,9 +39,6 @@ instance.interceptors.request.use(
             tokenValue = '';
           }
         }
-        // gethj().then((obj)=>{
-        //     alert(JSON.stringify(obj))
-        // })
         const token = tokenValue;
         if(token){
             config.headers['token'] = token || "";
@@ -64,6 +62,7 @@ instance.interceptors.response.use(
     },
     (error : any) => {
         // 可以在这里统一处理错误响应
+        Toast("请求异常，请稍后重试!")
         return Promise.reject(error);
     }
 );

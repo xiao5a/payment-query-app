@@ -138,7 +138,6 @@ import { useRouter,useRoute } from 'vue-router';
             jfzje:jfzje.value
           }
           router.push({name:"zfcg",params:{data:JSON.stringify(arr)}})
-					// pageUtils.openNewWindow("/buss/a1zrr/llxy/zfcg.html",{"dzsphm":vm.dzsphm,"zsxmdm":vm.zsxmdm,"jfje":vm.jfzje})
 				}else{
           jktext.value = resData.head.rtn_msg.reason;
           showjkmsg.value = true;

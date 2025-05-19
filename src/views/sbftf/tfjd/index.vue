@@ -72,7 +72,7 @@ import { useRouter,useRoute } from 'vue-router';
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
-            cxList.value = resData.body.cxjmSbtfxxList;
+            cxList.value = resData.body.page_info.items;
           }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
@@ -152,10 +152,10 @@ import { useRouter,useRoute } from 'vue-router';
 		<div class="newcenter" v-for="(item,idx) in cxList" :key="idx">
           <p class="newli"><span>费款所属期起:</span><span>{{item.fkssqq}}</span></p>
           <p class="newli"><span>费款所属期止:</span><span>{{item.fkssqz}}</span></p>
-		  <p class="newli"><span>退费申请日期:</span><span>{{item.tfsqrq}}</span></p>
-          <p class="newli"><span>缴费金额:</span><span>{{item.jfje}}</span></p>
-          <p class="newli" v-show="djxx.zsxmDm == '10203'"><span>长护金额:</span><span>{{item.chje}}</span></p>
-          <p class="newli" v-show="djxx.zsxmDm == '10203'"><span>大病金额:</span><span>{{item.dbje}}</span></p>
+		      <p class="newli"><span>退费申请日期:</span><span>{{item.lrrq}}</span></p>
+          <p class="newli"><span>缴费金额:</span><span>{{item.yjfe}}</span></p>
+          <p class="newli" v-show="propData.djxx.zsxmDm == '10203'"><span>长护金额:</span><span>{{item.chje}}</span></p>
+          <p class="newli" v-show="propData.djxx.zsxmDm == '10203'"><span>大病金额:</span><span>{{item.dbje}}</span></p>
           <p class="newli"><span>银行账号:</span><span>{{item.yhzh}}</span></p>
           <p class="newli"><span>申请理由:</span><span>{{item.sqly}}</span></p>
           <p class="newli"><span>税务机关意见:</span><span>{{item.zgswjgslyj}}</span></p>

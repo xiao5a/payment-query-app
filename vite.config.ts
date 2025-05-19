@@ -11,7 +11,8 @@ export default defineConfig({
     }
   },
   build:{
-    assetsDir:'hbsw'
+    assetsDir:'hbsw',
+    target: 'es2015', // 兼容旧浏览器
    },
   server: {
     proxy: {

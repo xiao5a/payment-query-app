@@ -80,7 +80,7 @@ export function getReqInfo(tran_id, taxML) {
                 },
                 {
                     "name": "lrry",
-                    "value": "DZSWJ2022021"
+                    "value": "DZSWJ2022024"
                 }
             ]
         },
@@ -124,7 +124,6 @@ const getAccessTokenFromCookie = () => {
 
 //获取token
 export const getToken = async () => {
-    // return {aassaas:"211212",hahhaa:"saasasas"}
   var accessToken = getAccessTokenFromCookie();
    var data = getReqInfo("HB.QT.TYSFGL.DZSWJKX.CSHCHECK",{"access_token":accessToken});
    const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
@@ -150,13 +149,13 @@ export const getToken = async () => {
 }
 
 export const showLoading = (duration) => {
-    if (!duration) {
-        duration = 2000;
-    }
+    // if (!duration) {
+    //     duration = 2000;
+    // }
     Toast({
         theme: 'loading',
         direction: 'column',
-        duration: duration,
+        // duration: duration,
         message: '加载中 ... ',
         preventScrollThrough: true,
         showOverlay: true,

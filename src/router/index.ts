@@ -1,16 +1,6 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router';
 
 const routes: RouteRecordRaw[] = [
-    // {
-    //     path: '/',
-    //     name: 'Home',
-    //     component: () => import('../components/HelloWorld.vue')
-    // },
-    {
-        path: '/hbsw/hbsb/ceshi',
-        name: 'ceshi',
-        component: () => import('../views/ceshi/index.vue')
-    },
     //城乡居民养老入口
     {
         path: '/hbsw/hbsb/cxjmyl',
@@ -151,6 +141,11 @@ const routes: RouteRecordRaw[] = [
         path: '/hbsw/hbfs/cxljclfcx',
         name: 'cxljclfcx',
         component: () => import('../views/cxljclfcx/index.vue')
+    },
+    {
+        path: '/hbsw/hbfs/kjzyfssrtypj',
+        name: 'kjzyfssrtypj',
+        component: () => import('../views/kjzyfssrtypj/index.vue')
     },
     {
         path: '/hbsw/hbfs/glqlsb',

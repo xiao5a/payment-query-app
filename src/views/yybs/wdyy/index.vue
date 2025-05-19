@@ -20,8 +20,10 @@ import { useRouter } from 'vue-router';
           json:decryptedData,
           a:"138589469db65ee29e1acb7a8c43087f"
         } 
+        console.log(JSON.stringify(data))
         httpRequestb.post('',dataval).then((res)=>{
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
+          console.log(JSON.stringify(resData))
           if(resData != null && resData != ''){
             var data = resData.data;
             var now = new Date();
@@ -189,7 +191,7 @@ import { useRouter } from 'vue-router';
         console.log(JSON.stringify(data))
         httpRequestb.post('',dataval).then((res)=>{
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
-          console.log(resData)
+          console.log(JSON.stringify(resData))
           if(resData != null && resData != ''){
             var data = resData.body.taxML;				
 						var code_head = resData.head.rtn_code;

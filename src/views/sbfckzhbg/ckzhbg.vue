@@ -211,6 +211,7 @@
         <t-date-time-picker
             :value="currentDate3"
             :mode="['date']"
+            start="1950-1-1"
             title="请选择开户日期"
             format="YYYY/MM/DD"
             @confirm="confirmAfter3" @cancel="cancelAfter3"
@@ -604,7 +605,7 @@ export default {
     }, selectKhYh(value: any, context: any) {
       this.showKhYhSheet = false;
       this.yhYyWdMc = context.label;
-      this.yhYyWdDm = value;
+      this.yhYyWdDm = value[0];
     }, xzqhConfirmAfter(value: any, options: any) {
       let index = options.length;
       if (1 == index) {

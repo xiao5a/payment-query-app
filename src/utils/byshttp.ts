@@ -37,7 +37,7 @@ bysinstance.interceptors.request.use(
             tokenValue = '';
           }
         }
-        const token = tokenValue;//"eyJhbGciOiJIUzUxMiJ9.eyJsb2dpbl91c2VyX2tleSI6Ijk2OGU1MTIyNTJjMzRjMzNiZGNjYjgyNDhiYzk0YjFkIn0.b6Lz9PQwLSqGcQOWFBisSF9a7yB0RVJfoS0wLn4C3o5PvekvoSATICycwVffV-Ut70LTAyyBOfdbSIJTNPI1TQ"//tokenValue;
+        const token = tokenValue;
         if(token){
             config.headers['token'] = token || "";
         }

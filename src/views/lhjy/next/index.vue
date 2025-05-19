@@ -108,6 +108,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
       newHdxxList.value = [];
       var resData = JSON.parse(sm4Util.decryptData_ECB(res));
       if(resData.head.rtn_msg.code == "000"){
+        console.log(resData.body.payurl)
         newHdxxList.value = [];
         zsxmdm.value = resData.body.zsxmDm;
         setTimeout(()=>{
@@ -136,7 +137,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
   const getPayResult = () => {
     let obj = {
       "zsxmdm":zsxmdm.value,
-			"bussinessid":newHdxxList.value[0].jhSyJfmxLhjyBysssqs[0].jhSyJfmxLhjies[0].bussinessid
+			"bussinessid":busId.value
     }
     var data = getReqInfo("HB.CX.GRSBZS.DZSWJ1CZ.JFZTCX",obj);
     const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
@@ -216,7 +217,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
       obj["zjhm"] = dlInfo.value.nsrsbh;
       obj["zjlx"] = dlInfo.value.sfzjlx;
     }
-    if(propData.item.xh){
+    if(propData.type == "dj"){
       obj["xh"]=propData.item.xh
     }
     var data = getReqInfo("HB.QT.MDZSWJ.DZSWJ1CZ.LHJYCXHDTQINFO",obj);
@@ -232,6 +233,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
       if(resData.head.rtn_msg.code == "000"){
         sbxxzsbz.value = "2";
         newHdxxList.value = resData.body.lhjyGzHdtqResponses;
+        busId.value = resData.body.lhjyGzHdtqResponses[0].jhSyJfmxLhjyBysssqs[0].jhSyJfmxLhjies[0].bussinessid;
       }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
@@ -291,7 +293,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
 			"jfdcmc":jfdcmc,
 			"rycbtslb":propData.newCbxxArr[0].rycbtslb ? propData.newCbxxArr[0].rycbtslb : "",
     }
-    if(propData.item.xh){
+    if(propData.type == "dj"){
       obj["xh"] = propData.item.xh;
     }
     var data = getReqInfo("HB.CX.GRSBZS.DZSWJ1CZ.LHJYHDTQ2023",obj);
@@ -376,6 +378,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
   const sfzfvisibel = ref(false);
   const jfzje = ref(null);
   const jfdcOptionsa : any = ref([])
+  const busId : any = ref("");
 
   const ssqzState = reactive({
     show: false,

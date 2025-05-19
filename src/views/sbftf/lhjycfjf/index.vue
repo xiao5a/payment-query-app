@@ -11,10 +11,6 @@ import { Icon } from 'tdesign-icons-vue-next';
     //灵活退费重复缴费
     const getLhcfxx = () => {
          let obj = {
-      //       "zjhm":"42102219941110062X",
-			// "xm":"周敏",
-			// "zjlx":"201",
-			// "djxh":"20124200920055298995"
             "zjhm":token.value.nsrsbh,
 			"xm":token.value.nsrmc,
 			"zjlx":token.value.sfzjlx,
@@ -238,7 +234,7 @@ import { Icon } from 'tdesign-icons-vue-next';
 }
 
 .card {
-    width: 90%;
+    width: 95%;
   display: flex;
   position: relative;
   border-radius: 6px;

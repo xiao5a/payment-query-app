@@ -60,7 +60,7 @@ import { Icon } from 'tdesign-icons-vue-next';
         console.log(JSON.stringify(data))
         httpRequest.post('',dataval).then((res)=>{
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
-          console.log(resData)
+          console.log(JSON.stringify(resData))
           if(resData.head.rtn_msg.code == "000"){
             if(resData.body.cxjmSbtfxxList.length>0){
                 cxList.value = resData.body.cxjmSbtfxxList;
@@ -241,7 +241,7 @@ import { Icon } from 'tdesign-icons-vue-next';
     </t-list>
     <!-- 灵活 -->
     <t-list v-if="propData.type == 'lh'">
-      <t-checkbox-group v-model:value="value">
+      <t-checkbox-group v-model:value="value" class="checkdiv">
         <div align="middle" v-for="(element, idx) in cxList" :key="idx" :class="`card ${checkValues(idx) ? 'card--active' : ''}`"  @click="(e) => onChange(idx)">
           <Icon name="check" v-if="checkValues(idx)" class="card__icon" :aria-hidden="true"/>
           <t-checkbox :value="idx" icon="none" borderless/>
@@ -357,6 +357,12 @@ import { Icon } from 'tdesign-icons-vue-next';
   width: 100%;
 }
 
+.checkdiv{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
 .pcell {
   display: flex;
   /* align-items: center; */
@@ -365,13 +371,15 @@ import { Icon } from 'tdesign-icons-vue-next';
 }
 
 .card {
+   width: 95%;
   display: flex;
   position: relative;
   border-radius: 6px;
   overflow: hidden;
   box-sizing: border-box;
-  border: 1.5px solid #000;
-  margin-bottom: 0.3rem;
+  background-color: #fff;
+  box-shadow: 2px 2px 5px 4px #eee;
+  margin: 0.5rem 0;
 }
 
 .card--active {
@@ -402,5 +410,10 @@ import { Icon } from 'tdesign-icons-vue-next';
 
 .t-checkbox--block{
   padding: var(--td-radio-vertical-padding, 8px);
+}
+
+.tonext{
+  display: flex;
+  justify-content: center;
 }
 </style>

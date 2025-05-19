@@ -97,7 +97,7 @@ import { useRouter,useRoute } from 'vue-router';
 				  yhyywdDm:propData.item.yhyywdDm,
 				  sqly:propData.tfly,
 				  sbjbjgDm:propData.ybktfxq[0].sbjbjgDm,
-				  zhmc:propData.item.yhyywdMc,
+				  zhmc:propData.item.zhmc,
 				  yzpzxh:propData.ybktfxq[0].yzpzxh,
 				  tfList:tflist
         }

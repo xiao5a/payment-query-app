@@ -523,4 +523,4 @@ export function SM4Util(key) {
 
 
 };
-export const sm4Util = new SM4Util("Oi1#ng9B3!0op*1a");//Kiing983!*#0op12
+export const sm4Util = new SM4Util("Oi1#ng9B3!0op*1a");

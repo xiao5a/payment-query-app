@@ -127,7 +127,7 @@ const tj = () => {
         console.log(JSON.stringify(data))
         httpRequestb.post('',dataval).then((res)=>{
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
-          console.log(resData)
+          console.log(JSON.stringify(resData))
           var code_head = resData.head.rtn_code;
           var data = resData.body.taxML;
           if(code_head == '0'){

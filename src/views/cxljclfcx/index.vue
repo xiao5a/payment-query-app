@@ -195,6 +195,7 @@ const getXX = (numb) => {
         obj["currentpage"] = pageSize.value;
       }
   var data = getReqInfo("HB.SB.MDZSWJ.DZSWJ1CZ.GRLJJKCX",obj); 
+  console.log(data)
    const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
@@ -271,14 +272,6 @@ const gotoJk = () => {
               };
               SMGNativeJS.commonuseTypes.openApp(params, (type, result, error) => {});
             }else if(radio.value == "dsfwx"){
-              // let routPath = "gt4://taxapp/share/wxsdk/openMini"; //APP拉起微信小程序路由
-              // let data = {
-              //      userName: "gh_8495e258ddff",//固定值，政务缴费助手小程序id
-              //      path: "pages/index/index?code=" + resData.body.taxML.taxinfo, //code值需进行uriencode处理
-              //      miniProgramType: 0 //小程序类型 
-              // }
-              // SMGNativeJS.commonuseTypes.nativeRouter(routPath,data,(type,result,error)=>{})
-             // 通过微信支付 https://payapp.weixin.qq.com/newtax/paytax 接口获取openLink参数，通过openApp路由接口拉起微信APP进行支付。
               const params = {
                 PackageScheme: '',
                 APPURL: resData.body.taxML.taxinfo
@@ -356,6 +349,7 @@ const cyConfirm = () => {
 		"tab":"T_SB_FSLJCLF"
 	};
   var data = getReqInfo("HB.CX.BASE.DZSWJ1CZ.CXSBJKZT",obj); 
+  console.log(data)
   const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
   const dataval = {
     json:decryptedData,
@@ -367,6 +361,7 @@ const cyConfirm = () => {
     if(resData.head.rtn_msg.code == "000"){
       msg.value = resData.body.tsxx;
       pubvisible.value = true;
+      getXX(1);
     }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
