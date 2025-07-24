@@ -146,7 +146,7 @@ import { useRouter } from 'vue-router';
         }  
          httpRequest.post('',dataval).then((res)=>{
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
-          console.log(resData)
+          // console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
             let obj = {
               url:resData.body.url,
