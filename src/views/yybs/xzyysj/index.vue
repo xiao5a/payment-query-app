@@ -44,7 +44,7 @@
           </t-popup>
         </t-form-item>
         <t-form-item label="手机号" name="yddh">
-          <t-input v-model="yddh" borderless  placeholder="请输入短信验证码"></t-input>
+          <t-input v-model="yddh" borderless  placeholder="请输入您的手机号码"></t-input>
         </t-form-item>
         <t-form-item label="验证码" name="yzm">
           <t-input v-model="yzm" borderless placeholder="请输入短信验证码"></t-input><a id="_getVerifyCode_" @click="sendyzm"> {{countdownText}}</a>

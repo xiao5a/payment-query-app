@@ -153,11 +153,12 @@ import { useRouter } from 'vue-router';
     };
     
   const yyAgain = (item : any) => {
-    let obj = {
-      type:"zcyy",
-      ...item
-    }
-    router.push({name : "yjyy" , params : { data : JSON.stringify(obj)}})
+    // let obj = {
+    //   type:"zcyy",
+    //   ...item
+    // }
+    // router.push({name : "yjyy" , params : { data : JSON.stringify(obj)}})
+    router.push({ name: 'yybss' });
   }
 
   const gotoYYdetail = (id : any) => {

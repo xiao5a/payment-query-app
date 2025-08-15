@@ -31,9 +31,9 @@ import { useRouter } from 'vue-router';
       <t-cell align="middle" arrow @click="next('wdyy')">
         <span class="cell">我的预约</span>
       </t-cell>
-      <t-cell align="middle" arrow @click="next('yjyy')">
+      <!-- <t-cell align="middle" arrow @click="next('yjyy')">
         <span class="cell">一键预约</span>
-      </t-cell>
+      </t-cell> -->
     </t-list>
   </div>
 </template>
