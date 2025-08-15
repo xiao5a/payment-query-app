@@ -262,11 +262,11 @@
 <script lang="ts">
 import pinyin from 'js-pinyin';
 import * as qs from "qs";
-import {Icon} from 'tdesign-icons-vue-next';
-import {reactive, ref} from "vue";
-import cssApp from '../../utils/css-app.js';
-import dateUtil from "../../utils/css-dateUtil.js";
-import httpRequest from '../../utils/css-http.js';
+import { Icon } from 'tdesign-icons-vue-next';
+import { reactive, ref } from "vue";
+import cssApp from '../../utils/css-app';
+import dateUtil from "../../utils/css-dateUtil";
+import httpRequest from '../../utils/css-http-dfts';
 
 class ckZhBgVo {
   sbUuId = '';
