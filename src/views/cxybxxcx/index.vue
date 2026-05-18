@@ -30,7 +30,7 @@ import { useRouter } from 'vue-router';
       }else{
         obj["page_req"]["current_page"] = pageSize.value;
       }
-      var data = getReqInfo("HB.CX.MDZSWJ.DZSWJ1CZ.GRSBJKXXCXFY",obj); 
+      var data = getReqInfo("TEST.HB.CX.MDZSWJ.DZSWJ1CZ.GRSBJKXXCXFY",obj); 
       const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
@@ -159,18 +159,19 @@ import { useRouter } from 'vue-router';
 							"pdfZhbj":"1",
 							"zsxmDm":item.zsxmDm,
 						}
-      var data = getReqInfo("HB.HP.MDZSWJ.DZSWJ1CZ.WSZMWSSDY",obj); 
+      var data = getReqInfo("TEST.HB.HP.MDZSWJ.DZSWJ1CZ.WSZMWSSDY",obj); 
       const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
           a:"138589469db65ee29e1acb7a8c43087f"
         }  
+        console.log(data)
          httpRequest.post('',dataval).then((res)=>{
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
             let obj = {
-              url:resData.body.wssHpResponseBeans[0].base64Grid[0].base64,
+              url:resData.body.wssHpResponseBeans[0].base64Grid,
               fileName:resData.body.wssHpResponseBeans[0].base64Grid[0].fileName,
               fileType:"jpg"
             }

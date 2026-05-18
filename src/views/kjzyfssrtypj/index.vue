@@ -146,10 +146,11 @@ import { useRouter } from 'vue-router';
         }  
          httpRequest.post('',dataval).then((res)=>{
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
-          // console.log(resData)
+          console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
+            var addd = [{base64:resData.body.url}]
             let obj = {
-              url:resData.body.url,
+              url:addd,
               fileName:"",
               fileType:"jpg"
             }

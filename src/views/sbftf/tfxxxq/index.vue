@@ -21,7 +21,8 @@ import { Icon } from 'tdesign-icons-vue-next';
         if(propData.shzt){
             obj["shzt"] = propData.shzt;
         }
-        var data = getReqInfo("HB.TF.MDZSWJ.DZSWJ1CZ.GRSBFTFCX",obj); 
+        var data = getReqInfo("TEST.HB.TF.MDZSWJ.DZSWJ1CZ.GRSBFTFCX",obj); 
+        console.log(data)
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
@@ -32,6 +33,7 @@ import { Icon } from 'tdesign-icons-vue-next';
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
             cxList.value = resData.body.page_info.items;
+            yhzhxx.value = resData.body.yhzhxx;
           }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
@@ -51,13 +53,13 @@ import { Icon } from 'tdesign-icons-vue-next';
 			      'djxh':propData.djxx.djxh,
 			      'zsxm':"10212"
         }
-        var data = getReqInfo("HB.QT.MDZSWJ.DZSWJ1CZ.GETCXJMTFINFO",obj); 
+        var data = getReqInfo("TEST.HB.QT.MDZSWJ.DZSWJ1CZ.GETCXJMTFINFO",obj); 
+        console.log(data)
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
           a:"138589469db65ee29e1acb7a8c43087f"
         } 
-        console.log(JSON.stringify(data))
         httpRequest.post('',dataval).then((res)=>{
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(JSON.stringify(resData))
@@ -92,13 +94,13 @@ import { Icon } from 'tdesign-icons-vue-next';
 			    	"current_page":1
 			    }
         }
-        var data = getReqInfo("HB.CX.MDZSWJ.DZSWJ1CZ.GETKTFXX",obj); 
+        var data = getReqInfo("TEST.HB.CX.MDZSWJ.DZSWJ1CZ.GETKTFXX",obj); 
+        console.log(data)
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
           a:"138589469db65ee29e1acb7a8c43087f"
         } 
-        console.log(JSON.stringify(data))
         httpRequest.post('',dataval).then((res)=>{
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
@@ -124,12 +126,22 @@ import { Icon } from 'tdesign-icons-vue-next';
     }
 
     const sure = (item : any) => {
-        let obj = {
-          item:item,
-          djxx:propData.djxx,
-          type:propData.type
+        if(propData.type == "yl"){
+          let obj = {
+            item:item,
+            djxx:propData.djxx,
+            type:propData.type,
+            yhzhxx:yhzhxx.value
+          }
+          router.push({ name: 'yltfxxtx' , params: {data : JSON.stringify(obj)}})
+        }else{
+          let obj = {
+            item:item,
+            djxx:propData.djxx,
+            type:propData.type
+          }
+          router.push({ name: 'sbckzhbg' , params: {data : JSON.stringify(obj)}})
         }
-        router.push({ name: 'sbckzhbg' , params: {data : JSON.stringify(obj)}})
     } 
 
     const lhsure = () => {
@@ -187,6 +199,7 @@ import { Icon } from 'tdesign-icons-vue-next';
     const jktext = ref("");
     const yzcsvisibel = ref(false);
     const yzcstext = ref("");
+    const yhzhxx = ref({});
 
   onMounted(()=>{
     if(propData.type == "yl"){

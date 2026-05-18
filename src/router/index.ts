@@ -245,6 +245,31 @@ const routes: RouteRecordRaw[] = [
         name: 'yshd',
         component: () => import('../views/yshd/index.vue')
     },
+    {
+        path: '/hbsw/hbfs/hbxz/msdb/jdgzd',
+        name: 'jdgzd',
+        component: () => import('../views/glqlsb/glqlsbjk/jdgzd/index.vue')
+    },
+    {
+        path: '/hbsw/hbsb/yltfxxtx/:data',
+        name: 'yltfxxtx',
+        component: () => import('../views/sbftf/yltfxxtx/index.vue')
+    },
+    {
+        path: '/hbsw/hbsb/hdd/:data',
+        name: 'hdd',
+        component: () => import('../views/cxjmyl/hdd.vue')
+    },
+    {
+        path: '/hbsw/hbsb/ceshi',
+        name: 'ceshi',
+        component: () => import('../views/ceshi/index.vue')
+    },
+    {
+        path: '/hbsw/hbsb/sbcx',
+        name: 'sbcx',
+        component: () => import('../views/sbcx/index.vue')
+    },
     // 可以添加更多路由
 ];
 

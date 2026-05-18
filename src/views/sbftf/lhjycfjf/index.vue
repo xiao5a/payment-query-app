@@ -16,7 +16,8 @@ import { Icon } from 'tdesign-icons-vue-next';
 			"zjlx":token.value.sfzjlx,
 			"djxh":token.value.djxh
          }
-        var data = getReqInfo("HB.CX.GRSBZS.DZSWJ1CZ.LHJYCFTFXX",obj); 
+        var data = getReqInfo("TEST.HB.CX.GRSBZS.DZSWJ1CZ.LHJYCFTFXX",obj); 
+        console.log(data)
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
@@ -59,8 +60,13 @@ import { Icon } from 'tdesign-icons-vue-next';
         return;
       }
       let arr = value.value.map((item) => cxList.value[item.idx]);
+      console.log(arr)
+      let azz = arr.reduce((acc, item) => {  
+								return acc.concat(item?.cfjfTfCxBeans);  
+							}, []);  
+              console.log(azz)
       let obj = {
-          item:arr,
+          item:azz,
           djxx:djxx.value,
           type:'lh'
         }
@@ -131,12 +137,12 @@ import { Icon } from 'tdesign-icons-vue-next';
     <t-list>
       <t-checkbox-group v-model:value="value" class="checkdiv">
         <div align="middle" v-for="(element, idx) in cxList" :key="idx" :class="`card ${checkValues(idx) ? 'card--active' : ''}`"  @click="(e) => onChange(idx)">
-          <Icon name="check" v-if="checkValues(idx)" class="card__icon" :aria-hidden="true"/>
+          <Icon name="check" v-if="checkValues(idx)" class="card__icon" :aria-hidden="true" @click.stop="() => {}"/>
           <t-checkbox :value="idx" icon="none" borderless/>
           <div class="cellbody">
             <div class="pcell">
               <span class="cell">应征凭证序号：</span>
-              <span class="cell">{{ element.sbjbjgMc }}</span>
+              <span class="cell">{{ element.yzpzxh }}</span>
             </div>
             <div class="pcell">
               <span class="cell">社保经办机构：</span>

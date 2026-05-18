@@ -196,6 +196,7 @@ import { useRouter,useRoute } from 'vue-router';
   const jfzje = ref(null);
 
   onMounted(async ()=>{
+    
     try {
       let token = await getToken();
       // 这里可以使用 dlinfo 的值

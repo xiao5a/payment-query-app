@@ -9,7 +9,7 @@ import { Toast } from 'tdesign-mobile-vue';
   const propData = JSON.parse(route.params.data);
   
 
-  const wszmPicture : any = ref("");
+  const wszmPicture : any = ref([]);
 
   const save = () => {
     // const routePath = 'gt4://taxapp/share/download';
@@ -33,41 +33,60 @@ import { Toast } from 'tdesign-mobile-vue';
     //     }
     //   }
     // )
-    let params = {
-                json: JSON.stringify({
-                    type: "image",
-                    params: {
-                        fileName: "propData.fileName",
-                        fileType: "jpg",
-                        url:propData.url,
-                        specDir: "download"
-                    }
-                })
-            }
-            let routePath='gt4://taxapp/share/wx'
+    wszmPicture.value.forEach(item =>{
+      let params = {
+          imageUrl: item.base64,
+          base64String: ''
+      }
+      SMGNativeJS.commonuseTypes.nativeSaveImageToGallery(params,(type, result, error) => {
+        console.log(type)
+        console.log(result)
+        console.log(error)
+        if(result == "存储成功"){
+          Toast({
+                theme: 'success',
+                direction: 'column',
+                message: "存储成功，请到相册查看",
+            });
+        }
+      })
+      // let params = {
+      //           json: JSON.stringify({
+      //               type: "image",
+      //               params: {
+      //                   fileName: "propData.fileName",
+      //                   fileType: "jpg",
+      //                   url:item.base64,
+      //                   specDir: "download"
+      //               }
+      //           })
+      //       }
+      //       let routePath='gt4://taxapp/share/wx'
 
-            SMGNativeJS?.commonuseTypes?.nativeRouter(
-                routePath,
-                params,
-                (type, ret, err) => {
-                    if (err) {
-                        console.log(err)
-                    } else { 
-                        // 微信官方的分享策略目前是一律返回成功（防止分享滥用）
-                    }
-                }
+      //       SMGNativeJS?.commonuseTypes?.nativeRouter(
+      //           routePath,
+      //           params,
+      //           (type, ret, err) => {
+      //               if (err) {
+      //                   console.log(err)
+      //               } else { 
+      //                   // 微信官方的分享策略目前是一律返回成功（防止分享滥用）
+      //               }
+      //           }
 
-            )
+      //       )
+    })
   }
 
   onMounted(()=>{
     wszmPicture.value = propData.url;
+    console.log(propData.url)
   })
 </script>
 
 <template>
   <div>
-    <img :src="wszmPicture" id="pictureUrl" style="width: 100%" data-preview-src="" data-preview-group="1" alt="加载失败"/>
+    <img v-for="(item,index) in wszmPicture" :key="index" :src="item.base64" id="pictureUrl" style="width: 100%" data-preview-src="" data-preview-group="1" alt="加载失败"/>
   </div>
   <div class="button-group">
     <t-button class="tbtn" shape="round" type="submit" size="large" @click="save">保存并分享</t-button>

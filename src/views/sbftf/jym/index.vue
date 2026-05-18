@@ -18,7 +18,8 @@ import { useRouter,useRoute } from 'vue-router';
 			  		"mbid": "SMS_271910127",
 			  		"xzlx":propData.djxx.zsxmDm
 			  	}
-          var data = getReqInfo("HB.HP.MDZSWJ.DZSWJ1CZ.FSYZM",obj);
+          var data = getReqInfo("TEST.HB.HP.MDZSWJ.DZSWJ1CZ.FSYZM",obj);
+          console.log(data)
            const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
           const dataval = {
             json:decryptedData,
@@ -39,7 +40,8 @@ import { useRouter,useRoute } from 'vue-router';
           let obj = {
 			  		"mbid": "SMS_271910127"
 			  	}
-          var data = getReqInfo("HB.HP.MDZSWJ.DZSWJ1CZ.FSYZM",obj);
+          var data = getReqInfo("TEST.HB.HP.MDZSWJ.DZSWJ1CZ.FSYZM",obj);
+          console.log(data)
            const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
           const dataval = {
             json:decryptedData,
@@ -101,8 +103,8 @@ import { useRouter,useRoute } from 'vue-router';
 				  yzpzxh:propData.ybktfxq[0].yzpzxh,
 				  tfList:tflist
         }
-        var data = getReqInfo("HB.CX.MDZSWJ.DZSWJ1CZ.BCKTFXX",obj);
-        console.log(JSON.stringify(data))
+        var data = getReqInfo("TEST.HB.CX.MDZSWJ.DZSWJ1CZ.BCKTFXX",obj);
+        console.log(data)
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
@@ -145,7 +147,8 @@ import { useRouter,useRoute } from 'vue-router';
           key:key.value,
 					yzm:yzm.value
         }
-        var data = getReqInfo("HB.QT.MDZSWJ.DZSWJ1CZ.CXJMTFSQ",obj);
+        var data = getReqInfo("TEST.HB.QT.MDZSWJ.DZSWJ1CZ.CXJMTFSQ",obj);
+        console.log(data)
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,

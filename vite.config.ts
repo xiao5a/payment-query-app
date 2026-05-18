@@ -34,6 +34,11 @@ export default defineConfig({
           changeOrigin: true,
           rewrite: (path: any) => path.replace(/^\/css/, ''),
       },
+        '/fkhcjd': {
+          target: 'https://m-etax.hubei.chinatax.gov.cn:6443/fkhcjd', //预生产
+          changeOrigin: true,
+          rewrite: (path: any) => path.replace(/^\/fkhcjd/, ''),
+      },
     },
 },
 })

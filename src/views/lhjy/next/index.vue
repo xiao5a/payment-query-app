@@ -17,7 +17,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
     if(propData.newCbxxArr[0].grjfxxes[0].cbrytslbdm != undefined && propData.newCbxxArr[0].grjfxxes[0].cbrytslbdm != ""){
 			obj["rycbtslb"] = propData.newCbxxArr[0].grjfxxes[0].cbrytslbdm;
 		}
-    var data = getReqInfo("HB.QT.MDZSWJ.DZSWJ1CZ.CXDCXX",obj);
+    var data = getReqInfo("TEST.HB.QT.MDZSWJ.DZSWJ1CZ.CXDCXX",obj);
 
   const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
@@ -63,7 +63,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
     let obj = {
       sbjbjgMc: newHdxxList.value[0].jhSyJfmxLhjyBysssqs[0].jhSyJfmxLhjies[0].sbjbjgmc
     }
-    var data = getReqInfo("HB.CX.GRSBZS.DZSWJ1CZ.SBWXTS",obj);
+    var data = getReqInfo("TEST.HB.CX.GRSBZS.DZSWJ1CZ.SBWXTS",obj);
     const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
     const dataval = {
@@ -96,7 +96,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
       SMGNativeJS.commonuseTypes.openView(params,(type, result, error) => {})
     }else{
       let bussinessid = newHdxxList.value[0].jhSyJfmxLhjyBysssqs[0].jhSyJfmxLhjies[0].bussinessid;
-    var data = getReqInfo("HB.CX.GRSBZS.DZSWJ1CZ.LHJYJKQR2023",{"bussinessid":bussinessid});
+    var data = getReqInfo("TEST.HB.CX.GRSBZS.DZSWJ1CZ.LHJYJKQR2023",{"bussinessid":bussinessid});
 
     const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
@@ -139,7 +139,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
       "zsxmdm":zsxmdm.value,
 			"bussinessid":busId.value
     }
-    var data = getReqInfo("HB.CX.GRSBZS.DZSWJ1CZ.JFZTCX",obj);
+    var data = getReqInfo("TEST.HB.CX.GRSBZS.DZSWJ1CZ.JFZTCX",obj);
     const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
     const dataval = {
@@ -220,7 +220,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
     if(propData.type == "dj"){
       obj["xh"]=propData.item.xh
     }
-    var data = getReqInfo("HB.QT.MDZSWJ.DZSWJ1CZ.LHJYCXHDTQINFO",obj);
+    var data = getReqInfo("TEST.HB.QT.MDZSWJ.DZSWJ1CZ.LHJYCXHDTQINFO",obj);
     const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
     const dataval = {
@@ -296,7 +296,7 @@ import { IconFont } from 'tdesign-icons-vue-next';
     if(propData.type == "dj"){
       obj["xh"] = propData.item.xh;
     }
-    var data = getReqInfo("HB.CX.GRSBZS.DZSWJ1CZ.LHJYHDTQ2023",obj);
+    var data = getReqInfo("TEST.HB.CX.GRSBZS.DZSWJ1CZ.LHJYHDTQ2023",obj);
     const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
     const dataval = {

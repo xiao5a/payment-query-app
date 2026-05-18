@@ -107,7 +107,23 @@ export function getCookie(name) {
 
 //获取cookie
 const getAccessTokenFromCookie = () => {
-    var name = "tpass_app_token=";
+    var name = "tpass_app_token=";//新电局
+    var decodedCookie = decodeURIComponent(document.cookie);
+    var ca = decodedCookie.split(';');
+    for(var i = 0; i <ca.length; i++) {
+       var c = ca[i];
+       while (c.charAt(0) === ' ') {
+          c = c.substring(1);
+       }
+       if (c.indexOf(name) === 0) {
+          return c.substring(name.length, c.length);
+       }
+    }
+    return null;
+}
+
+const getZwAccessTokenFromCookie = () => {
+    var name = "tpass_gov_token=";//政务tpass_gov_token
     var decodedCookie = decodeURIComponent(document.cookie);
     var ca = decodedCookie.split(';');
     for(var i = 0; i <ca.length; i++) {
@@ -124,7 +140,8 @@ const getAccessTokenFromCookie = () => {
 
 //获取token
 export const getToken = async () => {
-  var accessToken = getAccessTokenFromCookie();
+  var accessToken = getAccessTokenFromCookie() != null ? getAccessTokenFromCookie() : getZwAccessTokenFromCookie();
+  console.log("accessToken",accessToken)
    var data = getReqInfo("HB.QT.TYSFGL.DZSWJKX.CSHCHECK",{"access_token":accessToken});
    const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 

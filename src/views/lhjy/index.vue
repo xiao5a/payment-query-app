@@ -9,8 +9,8 @@ import { getReqInfo,getToken } from '../../utils/common.js';
 import { useRouter,useRoute } from 'vue-router';
 
   const getCxjmHd = () => {
-    var data = getReqInfo("HB.CX.GRSBZS.DZSWJ1CZ.LHJYCSH",{})
-
+    var data = getReqInfo("TEST.HB.CX.GRSBZS.DZSWJ1CZ.LHJYCSH",{})
+    console.log(data)
   const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
   const dataval = {
@@ -44,8 +44,8 @@ import { useRouter,useRoute } from 'vue-router';
 
   //获取缴费年度
   const getJfnd = () => {
-    var data = getReqInfo("HB.QT.MDZSWJ.DZSWJ1CZ.LHJYCXJFLX",{"zsxmDm":jfxzValue.value});
-
+    var data = getReqInfo("TEST.HB.QT.MDZSWJ.DZSWJ1CZ.LHJYCXJFLX",{"zsxmDm":jfxzValue.value});
+    console.log(data)
     const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
     const dataval = {
@@ -93,8 +93,8 @@ import { useRouter,useRoute } from 'vue-router';
       obj["zjhm"] = dlInfo.value.nsrsbh;
       obj["zjlx"] = dlInfo.value.sfzjlx;
     }
-    var data = getReqInfo("HB.QT.MDZSWJ.DZSWJ1CZ.CXSBDJXX",obj);
-
+    var data = getReqInfo("TEST.HB.QT.MDZSWJ.DZSWJ1CZ.CXSBDJXX",obj);
+    console.log(data)
     const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
     const dataval = {
@@ -147,7 +147,7 @@ import { useRouter,useRoute } from 'vue-router';
       obj['rybh'] = rybh;
       obj['sbjbjgdm'] = sbjbjgdm;
     }
-    var data = getReqInfo("HB.QT.MDZSWJ.DZSWJ1CZ.LHJYCXHDDJCB",obj);
+    var data = getReqInfo("TEST.HB.QT.MDZSWJ.DZSWJ1CZ.LHJYCXHDDJCB",obj);
 
     const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
@@ -195,7 +195,7 @@ import { useRouter,useRoute } from 'vue-router';
     if(propData.type == "dj"){
       obj["xh"] = xh.value
     }
-    var data = getReqInfo("HB.QT.MDZSWJ.DZSWJ1CZ.LHJYCXHDTQ",obj);
+    var data = getReqInfo("TEST.HB.QT.MDZSWJ.DZSWJ1CZ.LHJYCXHDTQ",obj);
     const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
     const dataval = {

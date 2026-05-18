@@ -170,7 +170,7 @@ import { useRouter } from 'vue-router';
           console.log(resData)
           if(resData.head.rtn_msg.code == "000"){
             let obj = {
-              url:resData.body.wssHpResponseBeans[0].base64Grid[0].base64,
+              url:resData.body.wssHpResponseBeans[0].base64Grid,
               fileName:resData.body.wssHpResponseBeans[0].base64Grid[0].fileName,
               fileType:"jpg"
             }

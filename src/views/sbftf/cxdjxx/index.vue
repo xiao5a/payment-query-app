@@ -16,7 +16,8 @@ import { useRouter,useRoute } from 'vue-router';
 			      'djxh':token.value.djxh,
             'zsxm':"10212"
         }
-        var data = getReqInfo("HB.QT.MDZSWJ.DZSWJ1CZ.GETCXJMINFO",obj); 
+        var data = getReqInfo("TEST.HB.QT.MDZSWJ.DZSWJ1CZ.GETCXJMINFO",obj); 
+        console.log(data)
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
@@ -45,7 +46,8 @@ import { useRouter,useRoute } from 'vue-router';
 
     //灵活退费进度
     const getLhdjxx = () => {
-        var data = getReqInfo("HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHTFCSH",{"type":"1"}); 
+        var data = getReqInfo("TEST.HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHTFCSH",{"type":"1"}); 
+        console.log(data)
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,

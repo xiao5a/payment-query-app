@@ -17,14 +17,15 @@ import { useRouter,useRoute } from 'vue-router';
         let obj = {
 					"yhzh": propData.item.yhzh,				
 					"lxrmc": xm.value,								
-					"yhlb": propData.item.yhyywdDm,									
+					"yhlb": propData.item.yhhbDm,									
 					"zhlx": "1",										
 					"ryzt": propData.ybktfxq.ryzt,	
 					"mxlsh": propData.ybktfxq.mxlsh,
 					"yhzhmc": propData.item.yhyywdMc,						
 					"lxrdh": yddh.value
 				}
-        var data = getReqInfo("HB.TF.MDZSWJ.DZSWJ1CZ.GRSBFTFSQ",obj); 
+        var data = getReqInfo("TEST.HB.TF.MDZSWJ.DZSWJ1CZ.GRSBFTFSQ",obj); 
+        console.log(data)
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
@@ -52,7 +53,7 @@ import { useRouter,useRoute } from 'vue-router';
           type:propData.type,
           item:propData.item,
           ybktfxq:propData.ybktfxq,
-          yddh:yddh.value
+          yddh:yddh.value,
         }
         router.push({ name: 'jym' , params: {data : JSON.stringify(obj)}})
       }

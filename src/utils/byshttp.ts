@@ -26,7 +26,7 @@ bysinstance.interceptors.request.use(
         //   }
         // }
         // 生产
-        let tempUserInfo = getAccessTokenFromCookie();
+        let tempUserInfo = getAccessTokenFromCookie() != null ? getAccessTokenFromCookie() : getZwAccessTokenFromCookie();
         let tokenValue: any = null;
         if (tempUserInfo) {
           const userInfo = tempUserInfo;
@@ -66,6 +66,22 @@ bysinstance.interceptors.response.use(
  //获取cookie
   const getAccessTokenFromCookie = () => {
     var name = "tpass_app_token=";
+    var decodedCookie = decodeURIComponent(document.cookie);
+    var ca = decodedCookie.split(';');
+    for(var i = 0; i <ca.length; i++) {
+       var c = ca[i];
+       while (c.charAt(0) === ' ') {
+          c = c.substring(1);
+       }
+       if (c.indexOf(name) === 0) {
+          return c.substring(name.length, c.length);
+       }
+    }
+    return null;
+}
+
+const getZwAccessTokenFromCookie = () => {
+    var name = "tpass_gov_token=";//政务tpass_gov_token
     var decodedCookie = decodeURIComponent(document.cookie);
     var ca = decodedCookie.split(';');
     for(var i = 0; i <ca.length; i++) {

@@ -7,6 +7,7 @@ import httpRequest from '../../utils/http'
 defineProps<{ msg: string }>()
 const name = ref('')
 const pwd = ref('')
+const files = ref([]);
 
 
 function dl(){
@@ -28,9 +29,69 @@ const data = {"head":{"tran_id":"com.neusoft.login.usrlogin","channel_id":"HBSW.
   })
 }
 
+const onValidate = (context: any) => {
+  if (context.type === 'FILE_OVER_SIZE_LIMIT') {
+    console.log('文件大小超出上限');
+  }
+};
+
+const formatRequest = async(file: any) => {
+  console.log(file)
+
+  const rawFile = file.raw
+   console.log('原始文件:', rawFile)
+    console.log('文件名:', rawFile.name)
+    console.log('文件类型:', rawFile.type)
+    console.log('文件大小:', rawFile.size)
+
+  // 创建 FormData 查看参数
+  const formData = new FormData()
+  formData.append('file', rawFile)
+  formData.append('type', 'tf')
+  
+  // 打印 FormData 内容
+  for (let pair of formData.entries()) {
+    console.log('FormData参数:', pair[0], pair[1])
+  }
+
+  const requestConfig = {
+    url: '//service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo',
+    method: 'POST',
+    data: formData,
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  }
+  try {
+    const response = await httpRequest.post(requestConfig.url, formData, {
+      headers: requestConfig.headers
+    })
+    console.log('上传响应:', response)
+    //'data:image/jpeg;base64,' + data.returnVO.base64Image;
+    return { status: 'success', response: response }
+  } catch (error) {
+    console.error('上传失败:', error)
+    return { status: 'fail', error: error }
+  }
+};
+
 </script>
 
 <template>
+  <div class="upload-demo">
+    <div class="upload-title">单选上传</div>
+    <t-upload
+      v-model="files"
+      :multiple="false"
+      :max="1"
+      :size-limit="{ size: 3000000, unit: 'B' }"
+      accept="image/png, image/jpeg, image/jpg"
+      action="//service-bv448zsw-1257786608.gz.apigw.tencentcs.com/api/upload-demo"
+      :request-method="formatRequest"
+      @validate="onValidate"
+    >
+    </t-upload>
+  </div>
   <t-input label="用户名" v-model="name" placeholder="请输入文字(选填)" />
   <t-input label="密码" v-model="pwd" placeholder="请输入文字(选填)" />
   <t-button size="large" theme="primary" @click="dl">登录</t-button>

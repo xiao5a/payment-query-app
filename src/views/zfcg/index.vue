@@ -37,7 +37,7 @@ import httpRequest from '../../utils/http';
       console.log(resData)
       if(resData.head.rtn_msg.code == "000"){
         let obj = {
-              url:resData.body.wssHpResponseBeans[0].base64Grid[0].base64,
+              url:resData.body.wssHpResponseBeans[0].base64Grid,
               fileName:"",
               fileType:"jpg"
             }
@@ -58,6 +58,8 @@ import httpRequest from '../../utils/http';
   const goback = () => {
     if(propData.type == "lh"){
         router.go(-2);
+    }else if(propData.type == "ylhdd"){
+      router.go(-2);
     }else{
         router.go(-1);
     }

@@ -10,6 +10,7 @@ import { useRouter,useRoute } from 'vue-router';
 //城乡居民养老登记信息查询
   const getCxjmylSbdjxx = () => {
   var data = getReqInfo("HB.CX.GRSBZS.DZSWJ1CZ.CXYL1DJCB",{"xh":xh.value})
+  console.log(data)
   const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
   const dataval = {
@@ -56,13 +57,13 @@ import { useRouter,useRoute } from 'vue-router';
 				Toast("请选择缴费类型")
 				return
 			}
-			if(jflxValue.value != "01" && jflxValue.value != "03"){
+			if(jflxValue.value != "01" && jflxValue.value != "03" && jflxValue.value != "04"){
 				if(!bjnsValue.value){
 					Toast("请选择补缴年数")
 					return
 				}
 			}
-			if(!jfdcValue.value){
+			if(!jfdcValue.value && jflxValue.value != "04"){
 				Toast("请选择缴费档次")
 				return
 			}
@@ -94,7 +95,14 @@ import { useRouter,useRoute } from 'vue-router';
   }
 
   const wxtsConfirm = () => {
-    if(sessionStorage.getItem("zfurl")){
+    //缴费类型选择核定单则跳转新逻辑
+    if(jflxValue.value == "04"){
+      let obj = {
+            bussinessid:ybxxList.value[0].bussinessid,
+        };
+        router.push({ name: 'hdd', params: { data: JSON.stringify(obj) }});
+    }else{
+      if(sessionStorage.getItem("zfurl")){
       setTimeout(()=>{
             sfzfvisibel.value = true;
         },500)
@@ -113,6 +121,7 @@ import { useRouter,useRoute } from 'vue-router';
       obj['bjns'] = ycxbjns.value
     }
     var data = getReqInfo("HB.QT.GRSBZS.DZSWJ1CZ.CXYL1TDBC",obj);
+    console.log(data)
     const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
     const dataval = {
@@ -122,14 +131,19 @@ import { useRouter,useRoute } from 'vue-router';
     httpRequest.post('',dataval).then((res)=>{
       var resData = JSON.parse(sm4Util.decryptData_ECB(res));
       if(resData.head.rtn_msg.code == "000"){
-        xskg.value = true;
-        zsxmdm.value = resData.body.zsxmDm;
-        sessionStorage.setItem("zfurl",resData.body.payurl)
-        setTimeout(()=>{
-            sfzfvisibel.value = true;
-        },500)
-        let params = { url: resData.body.payurl, title:"城乡居民养老缴费" } 
-        SMGNativeJS.commonuseTypes.openView(params,(type, result, error) => {})
+          xskg.value = true;
+          zsxmdm.value = resData.body.zsxmDm;
+          sessionStorage.setItem("zfurl",resData.body.payurl)
+        if(!resData.body.ecjfts){
+          setTimeout(()=>{
+              sfzfvisibel.value = true;
+          },500)
+          let params = { url: resData.body.payurl, title:"城乡居民养老缴费" } 
+          SMGNativeJS.commonuseTypes.openView(params,(type, result, error) => {})
+        }else{
+          ecjftext.value = resData.body.ecjfts;
+          ecjfvisibel.value = true;
+        }
       }else if(resData.head.rtn_msg.code == "9999" || resData.head.rtn_msg.Code == "9999"){
             //如果超时,提示超时，弹框关闭页面回首页
             yzcstext.value = resData.head.rtn_msg.message || resData.head.rtn_msg.Message;
@@ -146,6 +160,7 @@ import { useRouter,useRoute } from 'vue-router';
       
     })
     }
+    }
   }
 
    //判断缴款是否成功
@@ -155,6 +170,7 @@ import { useRouter,useRoute } from 'vue-router';
 			"bussinessid":ybxxList.value[0].bussinessid
     }
     var data = getReqInfo("HB.CX.GRSBZS.DZSWJ1CZ.JFZTCX",obj);
+    console.log(data)
     const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));
 
     const dataval = {
@@ -237,6 +253,9 @@ import { useRouter,useRoute } from 'vue-router';
   const dzsphm = ref(null);
   const sfzfvisibel = ref(false);
   const xskg = ref(false);//点击支付后选择缴费年度和年数的开关，点了缴费就不能再选择
+  const ecjfvisibel = ref(false);
+  const ecjftext = ref("");
+
 
   const cityState = reactive({
     show: false,
@@ -264,6 +283,7 @@ import { useRouter,useRoute } from 'vue-router';
     bjns.value = "请选择补缴年数";
     bjnsValue.value = null;
     jfdc.value = '请选择缴费档次';
+    jfdcValue.value = null;
     bjnsValue.value = null;
     jfje.value = null;
     jfzje.value = 0;
@@ -320,6 +340,14 @@ import { useRouter,useRoute } from 'vue-router';
 
   const sfzfConfirm = () => {
     getPayResult()
+  }
+
+  const ecjfConfirm = () => {
+    setTimeout(()=>{
+              sfzfvisibel.value = true;
+          },500)
+          let params = { url: sessionStorage.getItem("zfurl"), title:"城乡居民养老缴费" } 
+          SMGNativeJS.commonuseTypes.openView(params,(type, result, error) => {})
   }
 
   onMounted(async ()=>{
@@ -397,15 +425,15 @@ import { useRouter,useRoute } from 'vue-router';
           <span class="cellt">补缴年数：</span>
           <span class="cell">{{ ycxbjns }}</span>
         </t-cell>
-         <t-cell align="middle" arrow @click="chooseJfdc"  v-if="xskg == false">
+         <t-cell align="middle" arrow @click="chooseJfdc"  v-if="xskg == false && jflxValue != '04'">
           <span class="cellt">缴费档次：</span>
           <span class="cell">{{ jfdc }}</span>
         </t-cell>
-        <t-cell align="middle"  v-if="xskg == true">
+        <t-cell align="middle"  v-if="xskg == true && jflxValue != '04'">
           <span class="cellt">缴费档次：</span>
           <span class="cell">{{ jfdc }}</span>
         </t-cell>
-         <t-cell align="middle">
+         <t-cell align="middle" v-if="jflxValue != '01' && jflxValue != '04'">
           <span class="cellt">缴费金额：</span>
           <span class="cell jfje">{{ jfzje }}</span>
         </t-cell>
@@ -479,6 +507,14 @@ import { useRouter,useRoute } from 'vue-router';
       confirm-btn="已完成支付"
       cancel-btn="继续支付"
       @confirm="sfzfConfirm"
+      :close-on-overlay-click="false"
+    >
+    </t-dialog>
+    <t-dialog
+      v-model:visible="ecjfvisibel"
+      :content="ecjftext"
+      confirm-btn="确定"
+      @confirm="ecjfConfirm"
       :close-on-overlay-click="false"
     >
     </t-dialog>

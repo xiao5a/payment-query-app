@@ -9,7 +9,8 @@ import { useRouter,useRoute } from 'vue-router';
 
     //养老退费进度
     const queryYltfjd = () => {
-        var data = getReqInfo("HB.TF.MDZSWJ.DZSWJ1CZ.GRSBFTFLISHICX",{"page_req": {"current_page": 1,"page_size": 99}}); 
+        var data = getReqInfo("TEST.HB.TF.MDZSWJ.DZSWJ1CZ.GRSBFTFLISHICX",{"page_req": {"current_page": 1,"page_size": 99}}); 
+        console.log(data)
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
@@ -33,7 +34,8 @@ import { useRouter,useRoute } from 'vue-router';
 
     //医保退费进度
     const queryYbtfjd = () => {
-        var data = getReqInfo("HB.QT.MDZSWJ.DZSWJ1CZ.GETCXJMTFSQINFO",{"cxjmSbtfxx": {"zsxm": "10212","grsbbm":propData.djxx.cxjmsbbm}}); 
+        var data = getReqInfo("TEST.HB.QT.MDZSWJ.DZSWJ1CZ.GETCXJMTFSQINFO",{"cxjmSbtfxx": {"zsxm": "10212","grsbbm":propData.djxx.cxjmsbbm}}); 
+        console.log(data)
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
@@ -61,8 +63,8 @@ import { useRouter,useRoute } from 'vue-router';
 
     //灵活退费进度
     const queryLhtfjd = () => {
-        var data = getReqInfo("HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHTFJDXX",{"page_req": {"current_page":1,"page_size": 99},"type":"1","grsbbm":propData.djxx.dwsbbm}); 
-        console.log(JSON.stringify(data))
+        var data = getReqInfo("TEST.HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHTFJDXX",{"page_req": {"current_page":1,"page_size": 99},"type":"1","grsbbm":propData.djxx.dwsbbm}); 
+        console.log(data)
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
@@ -160,6 +162,8 @@ import { useRouter,useRoute } from 'vue-router';
           <p class="newli"><span>申请理由:</span><span>{{item.sqly}}</span></p>
           <p class="newli"><span>税务机关意见:</span><span>{{item.zgswjgslyj}}</span></p>
           <p class="newli"><span>社保部门核验结果:</span><span>{{item.sbbmhyjg}}</span></p>
+          <p class="newli"><span>退费日期:</span><span>{{item.yhtfrq}}</span></p>
+          <p class="newli"><span>银行退付结果:</span><span>{{item.yhcljg}}</span></p>
 	  	</div>
 	  </div>
     </t-list>

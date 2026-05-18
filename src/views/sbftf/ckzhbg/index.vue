@@ -14,7 +14,8 @@ import { useRouter,useRoute } from 'vue-router';
 			      'zjhm':propData.item.zjhm,
 			      'type':"1"
         }
-        var data = getReqInfo("HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHCKZHBG",obj); 
+        var data = getReqInfo("TEST.HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHCKZHBG",obj); 
+        console.log(data)
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
@@ -48,13 +49,13 @@ import { useRouter,useRoute } from 'vue-router';
 			      'xm':propData.djxx.xm,
 			      'zjhm':propData.djxx.zjhm
         }
-        var data = getReqInfo("HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHCKZHBG",obj); 
+        var data = getReqInfo("TEST.HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHCKZHBG",obj); 
+        console.log(data)
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,
           a:"138589469db65ee29e1acb7a8c43087f"
         } 
-        console.log(JSON.stringify(data))
         httpRequest.post('',dataval).then((res)=>{
           var resData = JSON.parse(sm4Util.decryptData_ECB(res));
           console.log(resData)
@@ -82,7 +83,8 @@ import { useRouter,useRoute } from 'vue-router';
 			      'zjhm':propData.djxx.zjhm,
 			      'type':"1"
         }
-        var data = getReqInfo("HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHCKZHBG",obj); 
+        var data = getReqInfo("TEST.HB.CX.MDZSWJ.DZSWJ1CZ.QYJGBLHCKZHBG",obj); 
+        console.log(data)
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,

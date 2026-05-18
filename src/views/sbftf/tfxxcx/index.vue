@@ -8,7 +8,8 @@ import httpRequest from '../../../utils/http';
 import { useRouter,useRoute } from 'vue-router';
 
     const getZsxmlist = () => {
-        var data = getReqInfo("HB.TF.MDZSWJ.DZSWJ1CZ.GRSBFTFCSH",{'csdm':"SBFTF_ZSXMCSH"}); 
+        var data = getReqInfo("TEST.HB.TF.MDZSWJ.DZSWJ1CZ.GRSBFTFCSH",{'csdm':"SBFTF_ZSXMCSH"}); 
+        console.log(data)
         const decryptedData = sm4Util.encryptData_ECB(JSON.stringify(data));    
         const dataval = {
           json:decryptedData,

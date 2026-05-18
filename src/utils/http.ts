@@ -28,7 +28,7 @@ instance.interceptors.request.use(
         //   }
         // }
         // 生产
-        let tempUserInfo = getAccessTokenFromCookie();
+        let tempUserInfo = getAccessTokenFromCookie() != null ? getAccessTokenFromCookie() : getZwAccessTokenFromCookie();
         let tokenValue: any = null;
         if (tempUserInfo) {
           const userInfo = tempUserInfo;
@@ -43,7 +43,7 @@ instance.interceptors.request.use(
         if(token){
             config.headers['token'] = token || "";
         }
-        config.headers['deviceInfo'] = "prod";//预生产"pre"，生产"prod"
+        config.headers['deviceInfo'] = "pre";//预生产"pre"，生产"prod"
          // 设置特定请求头
          config.headers['X-Requested-With'] = 'XMLHttpRequest';
          config.headers['Content-Type'] = 'application/x-www-form-urlencoded;charset=utf-8';
@@ -70,6 +70,22 @@ instance.interceptors.response.use(
  //获取cookie
   const getAccessTokenFromCookie = () => {
     var name = "tpass_app_token=";
+    var decodedCookie = decodeURIComponent(document.cookie);
+    var ca = decodedCookie.split(';');
+    for(var i = 0; i <ca.length; i++) {
+       var c = ca[i];
+       while (c.charAt(0) === ' ') {
+          c = c.substring(1);
+       }
+       if (c.indexOf(name) === 0) {
+          return c.substring(name.length, c.length);
+       }
+    }
+    return null;
+}
+
+const getZwAccessTokenFromCookie = () => {
+    var name = "tpass_gov_token=";//政务tpass_gov_token
     var decodedCookie = decodeURIComponent(document.cookie);
     var ca = decodedCookie.split(';');
     for(var i = 0; i <ca.length; i++) {
